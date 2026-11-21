@@ -1,11 +1,17 @@
-import { useCallback, useRef, useState, type DragEvent } from 'react';
-import type { Category } from '../model/category.types';
-import Icon from '@/shared/ui/Icon.tsx';
-import styles from './CategoryTree.module.css';
+import { useCallback, useRef, useState, type DragEvent } from "react";
+
+import Icon from "@/shared/ui/Icon.tsx";
+
+import type { Category } from "../model/category.types";
+import styles from "./CategoryTree.module.css";
 
 interface CategoryTreeProps {
+  canEdit?: boolean;
+  canDelete?: boolean;
   categories: Category[];
-  onReorder: (updates: { id: number; parentId: number | null; order: number }[]) => void;
+  onReorder: (
+    updates: { id: number; parentId: number | null; order: number }[],
+  ) => void;
   onEdit: (cat: Category) => void;
   onDelete: (id: number) => void;
 }
@@ -28,6 +34,7 @@ function buildFlat(categories: Category[]): FlatItem[] {
   }
 
   const result: FlatItem[] = [];
+
   function walk(parentId: number | null, depth: number) {
     const children = childrenMap.get(parentId) ?? [];
     for (const cat of children) {
@@ -35,11 +42,15 @@ function buildFlat(categories: Category[]): FlatItem[] {
       walk(cat.id, depth + 1);
     }
   }
+
   walk(null, 0);
+
   return result;
 }
 
-function resolveUpdates(items: FlatItem[]): { id: number; parentId: number | null; order: number }[] {
+function resolveUpdates(
+  items: FlatItem[],
+): { id: number; parentId: number | null; order: number }[] {
   const updates: { id: number; parentId: number | null; order: number }[] = [];
   const stack: number[] = [];
 
@@ -53,44 +64,60 @@ function resolveUpdates(items: FlatItem[]): { id: number; parentId: number | nul
   return updates;
 }
 
-export default function CategoryTree({ categories, onReorder, onEdit, onDelete }: CategoryTreeProps) {
+export default function CategoryTree({
+  categories,
+  onReorder,
+  onEdit,
+  onDelete,
+  canEdit = true,
+  canDelete = true,
+}: CategoryTreeProps) {
   const flat = buildFlat(categories);
+
   const dragId = useRef<number | null>(null);
   const treeRef = useRef<HTMLDivElement>(null);
 
   // drop indicator: position between rows + depth
-  const [indicator, setIndicator] = useState<{ beforeIndex: number; depth: number } | null>(null);
+  const [indicator, setIndicator] = useState<{
+    beforeIndex: number;
+    depth: number;
+  } | null>(null);
 
-  const getDepthFromX = useCallback((clientX: number, rowIndex: number): number => {
-    if (!treeRef.current) return 0;
-    const rect = treeRef.current.getBoundingClientRect();
-    const relX = clientX - rect.left - 12; // subtract base padding
-    const rawDepth = Math.max(0, Math.floor(relX / INDENT));
+  const getDepthFromX = useCallback(
+    (clientX: number, rowIndex: number): number => {
+      if (!treeRef.current) return 0;
+      const rect = treeRef.current.getBoundingClientRect();
+      const relX = clientX - rect.left - 12; // subtract base padding
+      const rawDepth = Math.max(0, Math.floor(relX / INDENT));
 
-    // Max allowed depth: depth of item above + 1 (can be child of it)
-    // or if dropping at top, depth 0
-    const aboveIndex = rowIndex - 1;
-    if (aboveIndex < 0) return 0;
+      // Max allowed depth: depth of item above + 1 (can be child of it)
+      // or if dropping at top, depth 0
+      const aboveIndex = rowIndex - 1;
+      if (aboveIndex < 0) return 0;
 
-    // Item above in the NEW position (before the dragged item is removed)
-    const aboveItem = flat.filter(f => f.category.id !== dragId.current)[aboveIndex >= 0 ? Math.min(aboveIndex, flat.length - 2) : 0];
-    const maxDepth = aboveItem ? aboveItem.depth + 1 : 0;
-    return Math.min(rawDepth, maxDepth);
-  }, [flat]);
+      // Item above in the NEW position (before the dragged item is removed)
+      const aboveItem = flat.filter((f) => f.category.id !== dragId.current)[
+        aboveIndex >= 0 ? Math.min(aboveIndex, flat.length - 2) : 0
+      ];
+      const maxDepth = aboveItem ? aboveItem.depth + 1 : 0;
+      return Math.min(rawDepth, maxDepth);
+    },
+    [flat],
+  );
 
   const handleDragStart = (e: DragEvent, id: number) => {
     dragId.current = id;
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', String(id));
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(id));
     // Ghost image opacity
     if (e.currentTarget instanceof HTMLElement) {
-      e.currentTarget.style.opacity = '0.4';
+      e.currentTarget.style.opacity = "0.4";
     }
   };
 
   const handleDragEnd = (e: DragEvent) => {
     if (e.currentTarget instanceof HTMLElement) {
-      e.currentTarget.style.opacity = '';
+      e.currentTarget.style.opacity = "";
     }
     setIndicator(null);
     dragId.current = null;
@@ -98,7 +125,7 @@ export default function CategoryTree({ categories, onReorder, onEdit, onDelete }
 
   const handleDragOver = (e: DragEvent, index: number) => {
     e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
+    e.dataTransfer.dropEffect = "move";
 
     if (dragId.current === null) return;
     if (flat[index]?.category.id === dragId.current) return;
@@ -129,8 +156,11 @@ export default function CategoryTree({ categories, onReorder, onEdit, onDelete }
     const { beforeIndex, depth } = indicator;
 
     // Remove dragged item and its children
-    const dragIdx = flat.findIndex(f => f.category.id === id);
-    if (dragIdx === -1) { setIndicator(null); return; }
+    const dragIdx = flat.findIndex((f) => f.category.id === id);
+    if (dragIdx === -1) {
+      setIndicator(null);
+      return;
+    }
 
     // Collect dragged + subtree
     const dragDepth = flat[dragIdx].depth;
@@ -141,13 +171,14 @@ export default function CategoryTree({ categories, onReorder, onEdit, onDelete }
 
     // Adjust depths of dragged subtree
     const depthDelta = depth - draggedItems[0].depth;
-    const adjusted = draggedItems.map(item => ({
+    const adjusted = draggedItems.map((item) => ({
       ...item,
       depth: item.depth + depthDelta,
     }));
 
     // Insert at correct position
-    const insertAt = beforeIndex > dragIdx ? beforeIndex - draggedItems.length : beforeIndex;
+    const insertAt =
+      beforeIndex > dragIdx ? beforeIndex - draggedItems.length : beforeIndex;
     const clamped = Math.max(0, Math.min(insertAt, remaining.length));
     remaining.splice(clamped, 0, ...adjusted);
 
@@ -160,8 +191,8 @@ export default function CategoryTree({ categories, onReorder, onEdit, onDelete }
     <div
       ref={treeRef}
       className={styles.tree}
-      onDragOver={handleDragOverTree}
-      onDrop={handleDrop}
+      onDragOver={canEdit ? handleDragOverTree : undefined}
+      onDrop={canEdit ? handleDrop : undefined}
     >
       {flat.map((item, index) => (
         <div key={item.category.id} className={styles.rowWrap}>
@@ -179,7 +210,7 @@ export default function CategoryTree({ categories, onReorder, onEdit, onDelete }
           <div
             className={styles.row}
             style={{ paddingLeft: item.depth * INDENT + 12 }}
-            draggable
+            draggable={canEdit}
             onDragStart={(e) => handleDragStart(e, item.category.id)}
             onDragEnd={handleDragEnd}
             onDragOver={(e) => handleDragOver(e, index)}
@@ -189,7 +220,10 @@ export default function CategoryTree({ categories, onReorder, onEdit, onDelete }
             </div>
 
             {item.depth > 0 && (
-              <div className={styles.nestLine} style={{ left: (item.depth - 1) * INDENT + 28 }} />
+              <div
+                className={styles.nestLine}
+                style={{ left: (item.depth - 1) * INDENT + 28 }}
+              />
             )}
 
             {item.depth > 0 && (
@@ -203,24 +237,30 @@ export default function CategoryTree({ categories, onReorder, onEdit, onDelete }
                 <span className={styles.rowName}>{item.category.name}</span>
                 <code className={styles.rowSlug}>{item.category.slug}</code>
               </div>
-              <span className={styles.rowCount}>{item.category.booksCount} книг</span>
+              <span className={styles.rowCount}>
+                {item.category.booksCount} книг
+              </span>
             </div>
 
             <div className={styles.rowActions}>
-              <button
-                className={styles.actionBtn}
-                title="Редактировать"
-                onClick={() => onEdit(item.category)}
-              >
-                <Icon name="edit" />
-              </button>
-              <button
-                className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
-                title="Удалить"
-                onClick={() => onDelete(item.category.id)}
-              >
-                <Icon name="delete_outline" />
-              </button>
+              {canEdit && (
+                <button
+                  className={styles.actionBtn}
+                  title="Редактировать"
+                  onClick={() => onEdit(item.category)}
+                >
+                  <Icon name="edit" />
+                </button>
+              )}
+              {canDelete && (
+                <button
+                  className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
+                  title="Удалить"
+                  onClick={() => onDelete(item.category.id)}
+                >
+                  <Icon name="delete_outline" />
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -237,9 +277,7 @@ export default function CategoryTree({ categories, onReorder, onEdit, onDelete }
         </div>
       )}
 
-      {flat.length === 0 && (
-        <div className={styles.empty}>Нет категорий</div>
-      )}
+      {flat.length === 0 && <div className={styles.empty}>Нет категорий</div>}
     </div>
   );
 }

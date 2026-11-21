@@ -24,12 +24,12 @@
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "db:drop": "npm run typeorm -- schema:drop",
-    "seed:categories": "ts-node -r tsconfig-paths/register src/book/infrastructure/seeds/categories.seed.ts",
-    "seed:authors": "ts-node -r tsconfig-paths/register src/book/infrastructure/seeds/authors.seed.ts",
-    "seed:books": "ts-node -r tsconfig-paths/register src/book/infrastructure/seeds/books.seed.ts",
+    "seed:categories": "ts-node -r tsconfig-paths/register src/product/infrastructure/seeds/categories.seed.ts",
+    "seed:authors": "ts-node -r tsconfig-paths/register src/product/infrastructure/seeds/authors.seed.ts",
+    "seed:books": "ts-node -r tsconfig-paths/register src/product/infrastructure/seeds/books.seed.ts",
     "seed": "ts-node -r tsconfig-paths/register src/common/infrastructure/seeds/run.ts",
-    "book:auth:create-admin": "ts-node -r tsconfig-paths/register src/user/infrastructure/console/create-admin.ts",
-    "book:auth:sync-permissions": "ts-node -r tsconfig-paths/register src/user/infrastructure/console/sync-permissions.ts"
+    "book:auth:create-admin": "ts-node -r tsconfig-paths/register src/auth/infrastructure/console/create-admin.ts",
+    "book:auth:sync-permissions": "ts-node -r tsconfig-paths/register src/auth/infrastructure/console/sync-permissions.ts"
   },
   "dependencies": {
     "@clack/prompts": "^1.8.1",
