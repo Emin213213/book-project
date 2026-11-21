@@ -11,6 +11,7 @@ export function useAdminRoleQuery(
   enabled = true,
 ): UseQueryResult<AdminRole, Error> {
   const session = useUserStore((state) => state.authSessionId);
+
   return useQuery({
     enabled,
     queryKey: ["admin-role", { roleId, session }],

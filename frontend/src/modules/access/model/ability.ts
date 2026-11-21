@@ -19,6 +19,7 @@ export function createAppAbility(permissions: readonly string[]): AppAbility {
     }
     return [{ action, subject }];
   });
+
   return createMongoAbility<[AccessAction, AccessSubject]>(rules);
 }
 

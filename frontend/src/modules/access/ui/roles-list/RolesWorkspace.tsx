@@ -15,10 +15,12 @@ import RolesListContent from "./RolesListContent";
 export default function RolesWorkspace(): ReactElement {
   const search = useRolesStore((state) => state.search);
   const selectedRoleId = useRolesStore((state) => state.selectedRoleId);
+
   const changeSearch = useRolesStore((state) => state.changeSearch);
   const selectRole = useRolesStore((state) => state.selectRole);
 
   const session = useUserStore((state) => state.authSessionId);
+
   const query = useAdminRolesQuery(search);
 
   const roles = query.data?.data ?? [];
@@ -29,9 +31,7 @@ export default function RolesWorkspace(): ReactElement {
 
   useEffect(() => {
     if (
-      !query.isFetching &&
-      selectedRole &&
-      selectedRole.id !== selectedRoleId
+      !query.isFetching && selectedRole && selectedRole.id !== selectedRoleId
     ) {
       selectRole(selectedRole.id);
     }

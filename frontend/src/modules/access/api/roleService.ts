@@ -19,6 +19,7 @@ export async function getAdminRoles({
     params: role ? { role } : undefined,
     signal,
   });
+
   return response.data;
 }
 
@@ -33,6 +34,7 @@ export async function getAdminRole(
       signal,
     },
   );
+
   return response.data;
 }
 
@@ -50,6 +52,7 @@ export async function updateAdminRole(
       ),
     },
   );
+
   return response.data;
 }
 
@@ -59,6 +62,7 @@ export async function createAdminRole(input: {
   readonly slug: string;
 }): Promise<AdminRole> {
   const response = await API_CLIENT.post<AdminRole>("/admin/roles", input);
+
   return response.data;
 }
 

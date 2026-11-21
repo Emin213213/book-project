@@ -20,6 +20,7 @@ type AccessState = {
 export function useAccess(): AccessState {
   const token = useUserStore((state) => state.accessToken);
   const session = useUserStore((state) => state.authSessionId);
+
   const query = useQuery({
     queryKey: ["current-permissions", { session }],
     queryFn: ({ signal }) => getCurrentPermissions(signal),
@@ -29,9 +30,11 @@ export function useAccess(): AccessState {
     refetchOnWindowFocus: "always",
     retry: false,
   });
+
   const permissions =
     token && !query.isError ? (query.data ?? NO_PERMISSIONS) : NO_PERMISSIONS;
   const ability = useMemo(() => createAppAbility(permissions), [permissions]);
+
   return {
     canAccess: (permission) => canAccess(ability, permission),
     isPending: Boolean(token) && query.isPending,

@@ -30,9 +30,12 @@ export default function RolePermissions(): ReactElement {
   const role = useRolesStore((state) => state.editingRole);
   const isSaving = useRolesStore((state) => state.isSaving);
   const saveError = useRolesStore((state) => state.saveError);
+
   const beginSave = useRolesStore((state) => state.beginSave);
   const getRoleUpdate = useRolesStore((state) => state.getRoleUpdate);
+
   const session = useUserStore((state) => state.authSessionId);
+
   const saveMutation = useMutation({
     ...getUpdateRoleMutationOptions({
       roleId: role?.id ?? "",
@@ -42,18 +45,15 @@ export default function RolePermissions(): ReactElement {
     onMutate: beginSave,
     onSettled: handleSaveFinished,
   });
+
   const formik = useFormik<EditRoleValues>({
     initialValues: { name: role?.name ?? "" },
     validate: validateRole,
     validateOnMount: true,
     onSubmit: handleSubmit,
   });
-  const canSave =
-    canUpdate &&
-    formik.isValid &&
-    !formik.isSubmitting &&
-    !isSaving &&
-    Boolean(role);
+
+  const canSave = canUpdate && formik.isValid && !formik.isSubmitting && !isSaving && Boolean(role);
 
   function handleSaveFinished(): void {
     useRolesStore.getState().finishSave(role?.id ?? "", session);

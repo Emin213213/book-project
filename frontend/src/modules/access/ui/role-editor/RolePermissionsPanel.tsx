@@ -19,11 +19,16 @@ export default function RolePermissionsPanel({
 }): ReactElement {
   const { canAccess } = useAccess();
   const canViewPermissions = canAccess(ACCESS_PERMISSION.VIEW_PERMISSIONS);
+
   const query = useAdminRoleQuery(role.id, canViewPermissions);
+
   const session = useUserStore((state) => state.authSessionId);
+
   const editingRoleId = useRolesStore((state) => state.editingRole?.id);
+
   const openEditor = useRolesStore((state) => state.openEditor);
   const closeEditor = useRolesStore((state) => state.closeEditor);
+
   const loadedRole = canViewPermissions ? query.data : role;
 
   useEffect(() => {

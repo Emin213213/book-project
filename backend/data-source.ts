@@ -1,11 +1,11 @@
   import { DataSource } from 'typeorm';
-import { Book } from './src/book/domain/entities/book.entity';
-import { User } from './src/user/domain/entities/user.entity';
-import {Session} from "@/user/domain/entities/session.entity";
-  import {Category} from "@/book/domain/entities/category.entity";
-  import {Author} from "@/book/domain/entities/author.entity";
-  import {Role} from "@/user/domain/entities/role.entity";
-  import {Permission} from "@/user/domain/entities/permission.entity";
+import { Book } from '@/product/domain/entities/book.entity';
+import { User } from '@/auth/domain/entities/user.entity';
+import {Session} from "@/auth/domain/entities/session.entity";
+  import {Category} from "@/product/domain/entities/category.entity";
+  import {Author} from "@/product/domain/entities/author.entity";
+  import {Role} from "@/auth/domain/entities/role.entity";
+  import {Permission} from "@/auth/domain/entities/permission.entity";
 
 export default new DataSource({
   type: 'mysql',

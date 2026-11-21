@@ -2,7 +2,6 @@ import type { RouteObject } from "react-router-dom";
 
 import { ACCESS_PERMISSION } from "@/modules/access";
 import RolesPage from "@/pages/admin/access/RolesPage";
-
 import { AuthorDetailPage } from "@/pages/admin/author-detail";
 import { AuthorsPage } from "@/pages/admin/authors";
 import { BookAddPage } from "@/pages/admin/book-add";
@@ -27,12 +26,54 @@ export const adminRoutes: RouteObject = {
   element: <AdminLayout />,
   children: [
     { index: true, element: <DashboardPage /> },
-    { path: "books", element: <BooksListPage /> },
-    { path: "books/add", element: <BookAddPage /> },
-    { path: "books/:slug/edit", element: <BookEditPage /> },
-    { path: "categories", element: <CategoriesPage /> },
-    { path: "authors", element: <AuthorsPage /> },
-    { path: "authors/:id", element: <AuthorDetailPage /> },
+    {
+      path: "books",
+      element: (
+        <AccessBoundary permission={ACCESS_PERMISSION.VIEW_BOOKS}>
+          <BooksListPage />
+        </AccessBoundary>
+      ),
+    },
+    {
+      path: "books/add",
+      element: (
+        <AccessBoundary permission={ACCESS_PERMISSION.CREATE_BOOKS}>
+          <BookAddPage />
+        </AccessBoundary>
+      ),
+    },
+    {
+      path: "books/:slug/edit",
+      element: (
+        <AccessBoundary permission={ACCESS_PERMISSION.UPDATE_BOOKS}>
+          <BookEditPage />
+        </AccessBoundary>
+      ),
+    },
+    {
+      path: "categories",
+      element: (
+        <AccessBoundary permission={ACCESS_PERMISSION.VIEW_CATEGORIES}>
+          <CategoriesPage />
+        </AccessBoundary>
+      ),
+    },
+    {
+      path: "authors",
+      element: (
+        <AccessBoundary permission={ACCESS_PERMISSION.VIEW_AUTHORS}>
+          <AuthorsPage />
+        </AccessBoundary>
+      ),
+    },
+    {
+      path: "authors/:id",
+      element: (
+        <AccessBoundary permission={ACCESS_PERMISSION.VIEW_AUTHORS}>
+          <AuthorDetailPage />
+        </AccessBoundary>
+      ),
+    },
     { path: "orders", element: <OrdersPage /> },
     { path: "orders/:id", element: <OrderDetailPage /> },
     { path: "discounts", element: <DiscountsPage /> },

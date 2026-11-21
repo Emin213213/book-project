@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import type { FormikErrors, FormikHelpers } from "formik";
 import type { ReactElement } from "react";
-
 import Icon from "@/shared/ui/Icon";
 import { getCreateRoleMutationOptions } from "../../api/roleMutationOptions";
 import { ACCESS_PERMISSION } from "../../model/access.constants";
@@ -12,6 +11,7 @@ import styles from "./CreateRoleForm.module.css";
 
 const MAX_ROLE_NAME_LENGTH = 100;
 const MAX_ROLE_SLUG_LENGTH = 255;
+
 const INITIAL_VALUES = { name: "", slug: "" };
 
 type CreateRoleValues = { name: string; slug: string };

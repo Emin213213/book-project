@@ -10,8 +10,11 @@ import styles from "../Access.module.css";
 /** С подтверждением удаляет только несистемные роли. */
 export default function DeleteRoleButton(): ReactElement | undefined {
   const role = useRolesStore((state) => state.editingRole);
+
   const { canAccess } = useAccess();
+
   const mutation = useMutation(getDeleteRoleMutationOptions());
+
   const canDelete =
     role !== undefined &&
     !role.is_system &&

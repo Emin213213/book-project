@@ -9,10 +9,9 @@ type RoleListItemProps = {
 };
 
 /** Позволяет выбрать роль для просмотра разрешений. */
-export default function RoleListItem({
-  role,
-}: RoleListItemProps): ReactElement {
+export default function RoleListItem({ role }: RoleListItemProps): ReactElement {
   const selected = useRolesStore((state) => state.selectedRoleId === role.id);
+
   const selectRole = useRolesStore((state) => state.selectRole);
 
   function handleSelect(): void {

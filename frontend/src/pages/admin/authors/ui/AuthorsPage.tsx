@@ -1,37 +1,45 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuthorsStore } from '@/modules/author';
-import type { Author } from '@/modules/author';
-import AdminHeader from '@/shared/ui/admin-header/AdminHeader.tsx';
-import AdminCard from '@/shared/ui/admin-card/AdminCard.tsx';
-import Modal from '@/shared/ui/Modal.tsx';
-import PhotoUpload from '@/shared/ui/PhotoUpload.tsx';
-import Icon from '@/shared/ui/Icon.tsx';
-import styles from './AuthorsPage.module.css';
-import tableStyles from '@/shared/ui/admin-table/AdminTable.module.css';
+import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+
+import { ACCESS_PERMISSION, useAccess } from "@/modules/access";
+import { useAuthorsStore } from "@/modules/author";
+import type { Author } from "@/modules/author";
+import AdminCard from "@/shared/ui/admin-card/AdminCard.tsx";
+import AdminHeader from "@/shared/ui/admin-header/AdminHeader.tsx";
+import tableStyles from "@/shared/ui/admin-table/AdminTable.module.css";
+import Icon from "@/shared/ui/Icon.tsx";
+import Modal from "@/shared/ui/Modal.tsx";
+import PhotoUpload from "@/shared/ui/PhotoUpload.tsx";
+
+import styles from "./AuthorsPage.module.css";
 
 function getInitials(name: string): string {
   return name
-    .split(' ')
+    .split(" ")
     .filter(Boolean)
     .map((w) => w[0])
     .slice(0, 2)
-    .join('')
+    .join("")
     .toUpperCase();
 }
 
 export default function AuthorsPage() {
-  const { authors, fetchAuthors, addAuthor, editAuthor, removeAuthor } = useAuthorsStore();
-  const [search, setSearch] = useState('');
-  const [name, setName] = useState('');
-  const [country, setCountry] = useState('');
-  const [birthYear, setBirthYear] = useState('');
+  const { canAccess } = useAccess();
+
+  const { authors, fetchAuthors, addAuthor, editAuthor, removeAuthor } =
+    useAuthorsStore();
+
+  const [search, setSearch] = useState("");
+
+  const [name, setName] = useState("");
+  const [country, setCountry] = useState("");
+  const [birthYear, setBirthYear] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
 
   const [editing, setEditing] = useState<Author | null>(null);
-  const [editName, setEditName] = useState('');
-  const [editCountry, setEditCountry] = useState('');
-  const [editBirthYear, setEditBirthYear] = useState('');
+  const [editName, setEditName] = useState("");
+  const [editCountry, setEditCountry] = useState("");
+  const [editBirthYear, setEditBirthYear] = useState("");
   const [editPhoto, setEditPhoto] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,9 +55,9 @@ export default function AuthorsPage() {
       birthYear: Number(birthYear) || 0,
       photo,
     });
-    setName('');
-    setCountry('');
-    setBirthYear('');
+    setName("");
+    setCountry("");
+    setBirthYear("");
     setPhoto(null);
     fetchAuthors(search || undefined);
   };
@@ -58,7 +66,7 @@ export default function AuthorsPage() {
     setEditing(author);
     setEditName(author.name);
     setEditCountry(author.country);
-    setEditBirthYear(String(author.birthYear || ''));
+    setEditBirthYear(String(author.birthYear || ""));
     setEditPhoto(author.photo);
   };
 
@@ -84,65 +92,67 @@ export default function AuthorsPage() {
     <>
       <AdminHeader title="Авторы" />
 
-      <AdminCard title="Добавить автора" icon="person_add">
-        <form className={styles.authorForm} onSubmit={handleSubmit}>
-          <div className={styles.formGrid}>
-            <div className={styles.group}>
-              <label className={styles.label}>
-                Имя автора <span className={styles.required}>*</span>
-              </label>
-              <input
-                className={styles.input}
-                type="text"
-                placeholder="Полное имя..."
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
+      {canAccess(ACCESS_PERMISSION.CREATE_AUTHORS) && (
+        <AdminCard title="Добавить автора" icon="person_add">
+          <form className={styles.authorForm} onSubmit={handleSubmit}>
+            <div className={styles.formGrid}>
+              <div className={styles.group}>
+                <label className={styles.label}>
+                  Имя автора <span className={styles.required}>*</span>
+                </label>
+                <input
+                  className={styles.input}
+                  type="text"
+                  placeholder="Полное имя..."
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
+              <div className={styles.group}>
+                <label className={styles.label}>Страна</label>
+                <input
+                  className={styles.input}
+                  type="text"
+                  placeholder="Великобритания..."
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                />
+              </div>
+              <div className={styles.group}>
+                <label className={styles.label}>Год рождения</label>
+                <input
+                  className={styles.input}
+                  type="number"
+                  placeholder="1892"
+                  min="1000"
+                  max="2030"
+                  value={birthYear}
+                  onChange={(e) => setBirthYear(e.target.value)}
+                />
+              </div>
+              <div className={styles.group}>
+                <label className={styles.label}>Фото</label>
+                <PhotoUpload value={photo} onChange={setPhoto} size="compact" />
+              </div>
             </div>
-            <div className={styles.group}>
-              <label className={styles.label}>Страна</label>
-              <input
-                className={styles.input}
-                type="text"
-                placeholder="Великобритания..."
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-              />
+            <div className={styles.formActions}>
+              <button
+                type="reset"
+                className={styles.btnGhost}
+                onClick={() => setPhoto(null)}
+              >
+                <Icon name="restart_alt" />
+                Очистить
+              </button>
+              <button type="submit" className={styles.btnPrimary}>
+                <Icon name="person_add" />
+                Добавить автора
+              </button>
             </div>
-            <div className={styles.group}>
-              <label className={styles.label}>Год рождения</label>
-              <input
-                className={styles.input}
-                type="number"
-                placeholder="1892"
-                min="1000"
-                max="2030"
-                value={birthYear}
-                onChange={(e) => setBirthYear(e.target.value)}
-              />
-            </div>
-            <div className={styles.group}>
-              <label className={styles.label}>Фото</label>
-              <PhotoUpload value={photo} onChange={setPhoto} size="compact" />
-            </div>
-          </div>
-          <div className={styles.formActions}>
-            <button
-              type="reset"
-              className={styles.btnGhost}
-              onClick={() => setPhoto(null)}
-            >
-              <Icon name="restart_alt" />
-              Очистить
-            </button>
-            <button type="submit" className={styles.btnPrimary}>
-              <Icon name="person_add" />
-              Добавить автора
-            </button>
-          </div>
-        </form>
-      </AdminCard>
+          </form>
+        </AdminCard>
+      )}
 
       <AdminCard
         title="Все авторы"
@@ -176,33 +186,48 @@ export default function AuthorsPage() {
                 <tr key={author.id}>
                   <td>
                     {author.photo ? (
-                      <img src={author.photo} alt={author.name} className={styles.avatarImg} />
+                      <img
+                        src={author.photo}
+                        alt={author.name}
+                        className={styles.avatarImg}
+                      />
                     ) : (
                       <div className={tableStyles.authorAvatar}>
                         {getInitials(author.name)}
                       </div>
                     )}
                   </td>
-                  <td><Link to={`/admin/authors/${author.id}`} className={styles.nameLink}><strong>{author.name}</strong></Link></td>
+                  <td>
+                    <Link
+                      to={`/admin/authors/${author.id}`}
+                      className={styles.nameLink}
+                    >
+                      <strong>{author.name}</strong>
+                    </Link>
+                  </td>
                   <td>{author.country}</td>
                   <td>{author.birthYear}</td>
                   <td>{author.booksCount}</td>
                   <td>
                     <div className={tableStyles.tableActions}>
-                      <button
-                        className={`${tableStyles.btnTable} ${tableStyles.btnEdit}`}
-                        title="Редактировать"
-                        onClick={() => openEdit(author)}
-                      >
-                        <Icon name="edit" />
-                      </button>
-                      <button
-                        className={`${tableStyles.btnTable} ${tableStyles.btnDelete}`}
-                        title="Удалить"
-                        onClick={() => handleDelete(author.id)}
-                      >
-                        <Icon name="delete_outline" />
-                      </button>
+                      {canAccess(ACCESS_PERMISSION.UPDATE_AUTHORS) && (
+                        <button
+                          className={`${tableStyles.btnTable} ${tableStyles.btnEdit}`}
+                          title="Редактировать"
+                          onClick={() => openEdit(author)}
+                        >
+                          <Icon name="edit" />
+                        </button>
+                      )}
+                      {canAccess(ACCESS_PERMISSION.DELETE_AUTHORS) && (
+                        <button
+                          className={`${tableStyles.btnTable} ${tableStyles.btnDelete}`}
+                          title="Удалить"
+                          onClick={() => handleDelete(author.id)}
+                        >
+                          <Icon name="delete_outline" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -213,7 +238,7 @@ export default function AuthorsPage() {
       </AdminCard>
 
       <Modal
-        isOpen={editing !== null}
+        isOpen={editing !== null && canAccess(ACCESS_PERMISSION.UPDATE_AUTHORS)}
         onClose={() => setEditing(null)}
         title="Редактировать автора"
       >
@@ -256,7 +281,11 @@ export default function AuthorsPage() {
             />
           </div>
           <div className={styles.modalActions}>
-            <button type="button" className={styles.btnGhost} onClick={() => setEditing(null)}>
+            <button
+              type="button"
+              className={styles.btnGhost}
+              onClick={() => setEditing(null)}
+            >
               Отменить
             </button>
             <button type="submit" className={styles.btnPrimary}>

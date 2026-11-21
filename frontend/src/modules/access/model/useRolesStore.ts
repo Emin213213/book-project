@@ -5,16 +5,20 @@ import type { AdminRole, UpdateAdminRole } from "./admin-role.types";
 type RolesState = {
   readonly search: string;
   readonly selectedRoleId: string | undefined;
+
   readonly editingRole: AdminRole | undefined;
   readonly editorSession: string | undefined;
   readonly permissions: AdminRole["permissions"];
+
   readonly changeSearch: (search: string) => void;
   readonly selectRole: (roleId: string) => void;
   readonly selectCreatedRole: (roleId: string) => void;
   readonly openEditor: (role: AdminRole, session: string | undefined) => void;
   readonly closeEditor: () => void;
   readonly reset: () => void;
+
   readonly finishSave: (roleId: string, session: string | undefined) => void;
+
   readonly isSaving: boolean;
   readonly isSaved: boolean;
   readonly saveError: Error | undefined;
@@ -24,6 +28,7 @@ type RolesState = {
     roleId: string,
     session: string | undefined,
   ) => void;
+
   readonly togglePermission: (module: string, action: string) => void;
   readonly getRoleUpdate: (name: string) => UpdateAdminRole;
   readonly applySavedRole: (
@@ -37,8 +42,10 @@ export const useRolesStore = create<RolesState>((set, get) => ({
   isSaving: false,
   isSaved: false,
   saveError: undefined,
+
   search: "",
   selectedRoleId: undefined,
+
   editingRole: undefined,
   editorSession: undefined,
   permissions: {},
@@ -107,6 +114,7 @@ export const useRolesStore = create<RolesState>((set, get) => ({
       const updatedPermissions = modulePermissions.includes(action)
         ? modulePermissions.filter((permission) => permission !== action)
         : [...modulePermissions, action];
+
       return {
         permissions: { ...state.permissions, [module]: updatedPermissions },
         isSaved: false,

@@ -1,13 +1,18 @@
 import type { ReactElement } from "react";
 
-import { useRolesStore } from "../../model/useRolesStore";
 import { ACCESS_ACTION, ACCESS_SUBJECT } from "../../model/access.constants";
+import { useRolesStore } from "../../model/useRolesStore";
 import styles from "../Access.module.css";
 
 const MODULE_LABELS = new Map<string, string>([
+  [ACCESS_SUBJECT.BOOKS, "Книги"],
+  [ACCESS_SUBJECT.AUTHORS, "Автори"],
+  [ACCESS_SUBJECT.CATEGORIES, "Категорії"],
   [ACCESS_SUBJECT.ROLES, "Ролі"],
   [ACCESS_SUBJECT.PERMISSIONS, "Дозволи"],
 ]);
+
+const PERMISSION_MODULES = Object.values(ACCESS_SUBJECT);
 
 const ACTION_LABELS = new Map<string, string>([
   [ACCESS_ACTION.VIEW, "Перегляд"],
@@ -16,7 +21,6 @@ const ACTION_LABELS = new Map<string, string>([
   [ACCESS_ACTION.DELETE, "Видалення"],
 ]);
 
-const PERMISSION_MODULES = Object.values(ACCESS_SUBJECT);
 const PERMISSION_ACTIONS = Object.values(ACCESS_ACTION);
 
 type PermissionCheckboxProps = {
@@ -31,6 +35,7 @@ function PermissionCheckbox({
   const checked = useRolesStore((state) =>
     (state.permissions[module] ?? []).includes(action),
   );
+
   const togglePermission = useRolesStore((state) => state.togglePermission);
 
   function handleChange(): void {
@@ -50,6 +55,7 @@ function PermissionCheckbox({
 /** Показывает разрешения роли напрямую из Zustand. */
 export default function RolePermissionsTable(): ReactElement {
   const name = useRolesStore((state) => state.editingRole?.name);
+
   return (
     <table className={styles.permissionTable}>
       <caption className={styles.srOnly}>Дозволи ролі {name}</caption>

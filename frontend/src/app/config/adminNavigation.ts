@@ -1,5 +1,6 @@
 import { ACCESS_PERMISSION } from "@/modules/access";
 import type { AccessPermission } from "@/modules/access";
+
 import type { AdminSidebarItem } from "../layouts/AdminSidebar";
 
 type AdminNavigationItem = AdminSidebarItem & {
@@ -9,10 +10,30 @@ type AdminNavigationItem = AdminSidebarItem & {
 /** Сопоставляет пункты административной навигации с требуемыми разрешениями. */
 export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   { to: "/admin", icon: "dashboard", label: "Панель управления", end: true },
-  { to: "/admin/books", icon: "menu_book", label: "Книги" },
-  { to: "/admin/books/add", icon: "add_circle_outline", label: "Додати книгу" },
-  { to: "/admin/categories", icon: "category", label: "Категорії" },
-  { to: "/admin/authors", icon: "people_outline", label: "Автори" },
+  {
+    to: "/admin/books",
+    icon: "menu_book",
+    label: "Книги",
+    permission: ACCESS_PERMISSION.VIEW_BOOKS,
+  },
+  {
+    to: "/admin/books/add",
+    icon: "add_circle_outline",
+    label: "Додати книгу",
+    permission: ACCESS_PERMISSION.CREATE_BOOKS,
+  },
+  {
+    to: "/admin/categories",
+    icon: "category",
+    label: "Категорії",
+    permission: ACCESS_PERMISSION.VIEW_CATEGORIES,
+  },
+  {
+    to: "/admin/authors",
+    icon: "people_outline",
+    label: "Автори",
+    permission: ACCESS_PERMISSION.VIEW_AUTHORS,
+  },
   { to: "/admin/orders", icon: "receipt_long", label: "Замовлення" },
   { to: "/admin/discounts", icon: "local_offer", label: "Знижки" },
   { to: "/admin/suppliers", icon: "business", label: "Постачальники" },
