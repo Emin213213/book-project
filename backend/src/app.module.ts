@@ -5,15 +5,16 @@ import {BookModule} from '@/product/book.module';
 import {UserModule} from '@/auth/user.module';
 import {CommonModule} from './common/common.module';
 import {ConfigModule} from "@nestjs/config";
-import {mailConfig} from "@/common/infrastructure/config/mail.config";
+import {appConfig} from "@/common/infrastructure/config/app.config";
+
 
 @Module({
     imports: [
         ConfigModule.forRoot({
             isGlobal: true,
-            load: [mailConfig]
+            load: [appConfig]
         }),
-        CommonModule,
+
         TypeOrmModule.forRoot({
             type: 'mysql',
             host: 'localhost',
@@ -25,7 +26,7 @@ import {mailConfig} from "@/common/infrastructure/config/mail.config";
             migrations: [join(__dirname, '..', 'migrations', '*{.ts,.js}')],
             synchronize: false,
         }),
-
+        CommonModule,
         UserModule,
         BookModule
 

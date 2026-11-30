@@ -7,7 +7,7 @@ import {Email} from "@/auth/domain/value-objects/email.vo";
 
 @Injectable()
 export class UserMailService extends MailService {
-    override module = 'user'
+    override module = 'auth'
 
     constructor(
         @Inject(TEMPLATE_SERVICE) templateService: TemplateServiceInterface,

@@ -4,6 +4,7 @@ export type AdminRole = {
   readonly name: string;
   readonly slug: string;
   readonly is_system: boolean;
+  readonly assignable_to_staff: boolean;
   readonly permissions: Readonly<Record<string, readonly string[]>>;
 };
 

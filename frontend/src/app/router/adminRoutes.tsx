@@ -17,6 +17,7 @@ import { OrdersPage } from "@/pages/admin/orders";
 import { SettingsPage } from "@/pages/admin/settings";
 import { SupplierOrdersPage } from "@/pages/admin/supplier-orders";
 import { SuppliersListPage } from "@/pages/admin/suppliers-list";
+import { UserDetailPage } from "@/pages/admin/user-detail";
 
 import AdminLayout from "../layouts/AdminLayout";
 import AccessBoundary from "./AccessBoundary";
@@ -80,7 +81,22 @@ export const adminRoutes: RouteObject = {
     { path: "suppliers", element: <SuppliersListPage /> },
     { path: "suppliers/orders", element: <SupplierOrdersPage /> },
     { path: "fulfillment", element: <FulfillmentPage /> },
-    { path: "managers", element: <ManagersPage /> },
+    {
+      path: "managers",
+      element: (
+        <AccessBoundary permission={ACCESS_PERMISSION.VIEW_USERS}>
+          <ManagersPage />
+        </AccessBoundary>
+      ),
+    },
+    {
+      path: "managers/:id",
+      element: (
+        <AccessBoundary permission={ACCESS_PERMISSION.UPDATE_USERS}>
+          <UserDetailPage />
+        </AccessBoundary>
+      ),
+    },
     { path: "settings", element: <SettingsPage /> },
     {
       path: "roles",

@@ -8,6 +8,7 @@ export class RoleResouce {
   public readonly name: string;
   public readonly slug: string;
   public readonly is_system: boolean;
+  public readonly assignable_to_staff: boolean;
   public readonly permissions: {[key:string]:string[]};
 
 
@@ -16,6 +17,7 @@ export class RoleResouce {
     this.name = role.name;
     this.slug = role.slug;
     this.is_system = role.isSystem;
+    this.assignable_to_staff = role.canBeAssignedToStaff();
     this.permissions = permissionService.mapper(role)
   }
 

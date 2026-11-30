@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useOrdersStore } from '@/modules/order';
-import { useManagersStore } from '@/modules/manager';
+import { useManagersQuery } from '@/modules/manager';
 import type { OrderStatus } from '@/modules/order';
 import AdminHeader from '@/shared/ui/admin-header/AdminHeader.tsx';
 import Icon from '@/shared/ui/Icon.tsx';
@@ -33,12 +33,12 @@ const statusColors: Record<OrderStatus, string> = {
 export default function OrdersPage() {
   const navigate = useNavigate();
   const { orders, fetchOrders, updateStatus, assignManager } = useOrdersStore();
-  const { managers, fetchManagers } = useManagersStore();
+  const managersQuery = useManagersQuery();
+  const managers = managersQuery.data ?? [];
 
   useEffect(() => {
     fetchOrders();
-    fetchManagers();
-  }, [fetchOrders, fetchManagers]);
+  }, [fetchOrders]);
 
   const handleStatusChange = async (id: number, status: string | number) => {
     await updateStatus(id, status as OrderStatus);
@@ -46,7 +46,7 @@ export default function OrdersPage() {
   };
 
   const handleAssignManager = async (orderId: number, managerId: string | number) => {
-    await assignManager(orderId, managerId === '' ? null : Number(managerId));
+    await assignManager(orderId, managerId === '' ? null : String(managerId));
     fetchOrders();
   };
 
@@ -58,6 +58,9 @@ export default function OrdersPage() {
   return (
     <>
       <AdminHeader title="Замовлення" />
+      {managersQuery.isError && (
+        <p role="alert">Не вдалося завантажити список менеджерів.</p>
+      )}
 
       {orders.length === 0 ? (
         <EmptyState icon="receipt_long" message="Замовлень поки немає" />
@@ -89,13 +92,15 @@ export default function OrdersPage() {
                       <td><strong>{order.total} &#8372;</strong></td>
                       <td>
                         <div style={{ width: 160 }}>
-                          <CustomSelect
-                            options={managerOptions}
-                            value={order.managerId ?? ''}
-                            onChange={(v) => handleAssignManager(order.id, v)}
-                            placeholder="Призначити..."
-                            size="compact"
-                          />
+                          {managersQuery.isSuccess && (
+                            <CustomSelect
+                              options={managerOptions}
+                              value={order.managerId ?? ''}
+                              onChange={(value) => handleAssignManager(order.id, value)}
+                              placeholder="Призначити..."
+                              size="compact"
+                            />
+                          )}
                         </div>
                       </td>
                       <td>

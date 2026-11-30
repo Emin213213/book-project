@@ -15,7 +15,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 
-import { RoleResouce } from "./resouces/role.resouce";
+import { RoleResouce } from "./resources/role.resouce";
 import { Uuid } from "@/common/domain/value-objects/uuid.vo";
 import { CreateRoleAction } from "@/auth/application/actions/admin/role/create-role.action";
 import { DeleteRoleAction } from "@/auth/application/actions/admin/role/delete-role.action";

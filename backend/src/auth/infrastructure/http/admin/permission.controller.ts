@@ -1,7 +1,7 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 
 import { FindAllPermissionAction } from '@/auth/application/actions/admin/permission/find-all-permission.action';
-import { PermissionResource } from '@/auth/infrastructure/http/admin/resouces/permission.resource';
+import { PermissionResource } from '@/auth/infrastructure/http/admin/resources/permission.resource';
 import { AuthGuard } from '@/auth/infrastructure/http/guards/auth.guard';
 import { Permissions,  } from '@/auth/domain/constants/permission';
 import { PermissionGuard } from '@/auth/infrastructure/http/guards/permission.guard';

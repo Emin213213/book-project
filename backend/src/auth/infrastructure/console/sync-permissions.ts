@@ -37,7 +37,7 @@ class SyncPermissionsCommand {
 
         await this.savePermissions(permissions)
 
-        const [superAdmin, admin, manager, moderator] = Object.values(DefaultAdminRoleName)
+        const [superAdmin, admin, manager, moderator, customer] = Object.values(DefaultAdminRoleName)
 
         const rolesAndPermissions: {
             [roleName: string]: Permission[],
@@ -45,7 +45,8 @@ class SyncPermissionsCommand {
             [superAdmin]: [],
             [admin]: [],
             [manager]: [],
-            [moderator]: []
+            [moderator]: [],
+            [customer]: []
         }
 
         for (const configuration of configurations) {

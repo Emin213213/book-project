@@ -18,9 +18,7 @@ export class RemoveUserRoleAction {
   ) {}
 
   public async handle(userId: Uuid, roleId: Uuid): Promise<void> {
-
     const user = await this.userRepository.findById(userId);
-
     if (!user) {
       throw new UserNotFoundException();
     }
@@ -30,8 +28,7 @@ export class RemoveUserRoleAction {
       throw new RoleNotFoundException(roleId.toString());
     }
 
-    const isRemovableSlug = role.slug === "manager" || role.slug === "moderator";
-    if (!role.isSystem || !isRemovableSlug) {
+    if (!role.canBeAssignedToStaff()) {
       throw new AccessDeniedException("Only Manager and Moderator roles can be removed");
     }
 

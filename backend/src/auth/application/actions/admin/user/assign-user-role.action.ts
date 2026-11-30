@@ -28,8 +28,7 @@ export class AssignUserRoleAction {
       throw new RoleNotFoundException(roleId.toString());
     }
 
-    const isAssignableSlug = role.slug === "manager" || role.slug === "moderator";
-    if (!role.isSystem || !isAssignableSlug) {
+    if (!role.canBeAssignedToStaff()) {
       throw new AccessDeniedException("Only Manager and Moderator roles can be assigned");
     }
 

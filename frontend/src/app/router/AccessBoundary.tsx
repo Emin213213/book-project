@@ -17,17 +17,7 @@ export default function AccessBoundary({
   if (access.isPending) {
     return <p role="status">Перевірка доступу…</p>;
   }
-  if (access.error) {
-    return (
-      <div role="alert">
-        <p>Не вдалося перевірити доступ.</p>
-        <button type="button" onClick={access.retry}>
-          Спробувати ще раз
-        </button>
-      </div>
-    );
-  }
-  if (!access.canAccess(permission)) {
+  if (access.error || !access.canAccess(permission)) {
     return undefined;
   }
   return <>{children}</>;

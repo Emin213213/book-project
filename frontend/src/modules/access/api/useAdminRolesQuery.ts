@@ -8,6 +8,7 @@ import { getAdminRoles } from "./roleService";
 /** Хранит список ролей отдельно для каждого поискового запроса. */
 export function useAdminRolesQuery(
   role = "",
+  enabled = true,
 ): UseQueryResult<AdminRolesResponse, Error> {
   const search = role.trim();
 
@@ -16,7 +17,7 @@ export function useAdminRolesQuery(
 
   return useQuery({
     queryKey: ["admin-roles", { role: search, session: authSessionId }],
-    enabled: Boolean(accessToken),
+    enabled: enabled && Boolean(accessToken),
     queryFn: ({ signal }) => getAdminRoles({ role: search, signal }),
   });
 }

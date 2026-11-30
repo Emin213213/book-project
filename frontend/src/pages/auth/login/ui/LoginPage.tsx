@@ -1,7 +1,7 @@
 import { getAuthRedirect } from '@/app/router/authRedirect';
 import {useState, type FormEvent} from 'react';
 import {Link, useLocation, useNavigate} from 'react-router-dom';
-import {useUserStore} from '@/modules/user';
+import {CodeStep, PhoneStep, usePhoneLogin, useUserStore} from '@/modules/user';
 import Icon from '@/shared/ui/Icon.tsx';
 import styles from '@/shared/ui/AuthForm.module.css';
 import { API_CLIENT } from '@/shared/api/apiClient';
@@ -15,10 +15,9 @@ export default function LoginPage() {
     const [method, setMethod] = useState<AuthMethod>('email');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [phone, setPhone] = useState('');
-    const [secretCode, setCode] = useState('');
-    const [codeSent, setCodeSent] = useState(false);
-
+    const phoneLogin = usePhoneLogin(() => {
+        navigate(getAuthRedirect(location.search), { replace: true });
+    });
 
     const handleEmailSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -33,17 +32,11 @@ export default function LoginPage() {
             if (success) {
                 navigate(getAuthRedirect(location.search), { replace: true })
             } else {
-                console.log('Ошибка при запросе пост')
+                console.log('Не удалось войти по email и паролю');
             }
         } catch (e) {
             console.log(e);
         }
-    };
-
-    const handleSendCode = (e: FormEvent) => {
-        e.preventDefault();
-        if (!phone.trim()) return;
-        setCodeSent(true);
     };
 
     const handleGoogleLogin = async () => {
@@ -61,15 +54,6 @@ export default function LoginPage() {
             }
         }
     }
-
-    const handlePhoneSubmit = async (e: FormEvent) => {
-        e.preventDefault();
-        if (secretCode.length === 4) {
-            const success = await login({email: 'oleksiy@ukr.net', password: '12345678E!'});
-            if (success) navigate(getAuthRedirect(location.search), { replace: true });
-        }
-    };
-
 
     return (
         <div className={styles.wrapper}>
@@ -97,7 +81,7 @@ export default function LoginPage() {
                         onClick={() => {
                             setMethod('phone');
                             clearError();
-                            setCodeSent(false);
+                            phoneLogin.backToPhone();
                         }}
                     >
                         <Icon name="phone"/> Телефон
@@ -139,46 +123,25 @@ export default function LoginPage() {
                         </div>
                         <button className={styles.submitBtn} type="submit">Войти</button>
                     </form>
+                ) : phoneLogin.codeSent ? (
+                    <CodeStep
+                        phone={phoneLogin.phone}
+                        code={phoneLogin.code}
+                        errorMessage={phoneLogin.errorMessage}
+                        isPending={phoneLogin.isPending}
+                        onCodeChange={phoneLogin.changeCode}
+                        onSubmit={phoneLogin.verifyCode}
+                        onResend={phoneLogin.sendCode}
+                        onChangePhone={phoneLogin.backToPhone}
+                    />
                 ) : (
-                    <form className={styles.form} onSubmit={codeSent ? handlePhoneSubmit : handleSendCode}>
-                        <div className={styles.group}>
-                            <label className={styles.label}>Номер телефона</label>
-                            <input
-                                className={styles.input}
-                                type="tel"
-                                placeholder="+380 (XX) XXX-XX-XX"
-                                value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
-                                required
-                                disabled={codeSent}
-                            />
-                        </div>
-                        {codeSent && (
-                            <div className={styles.group}>
-                                <label className={styles.label}>Код из SMS</label>
-                                <input
-                                    className={`${styles.input} ${styles.codeInput}`}
-                                    type="text"
-                                    placeholder="0000"
-                                    value={secretCode}
-                                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                                    maxLength={4}
-                                    autoFocus
-                                    required
-                                />
-                                <button
-                                    type="button"
-                                    className={styles.resendBtn}
-                                    onClick={() => setCodeSent(false)}
-                                >
-                                    Отправить код повторно
-                                </button>
-                            </div>
-                        )}
-                        <button className={styles.submitBtn} type="submit">
-                            {codeSent ? 'Подтвердить' : 'Получить код'}
-                        </button>
-                    </form>
+                    <PhoneStep
+                        phone={phoneLogin.phone}
+                        errorMessage={phoneLogin.errorMessage}
+                        isPending={phoneLogin.isPending}
+                        onPhoneChange={phoneLogin.changePhone}
+                        onSubmit={phoneLogin.sendCode}
+                    />
                 )}
 
                 <div className={styles.divider}>

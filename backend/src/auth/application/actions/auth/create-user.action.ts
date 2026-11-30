@@ -5,7 +5,6 @@ import type {IUserRepository} from '../../../domain/repositories/user.repository
 import {CreateUserDto} from '../../input/create-user.dto';
 import {User} from '../../../domain/entities/user.entity';
 import {UserEmailAlreadyExistsException} from '../../../domain/exceptions/user-email-already-exists.exception';
-import {RoleNotFoundException} from '../../../domain/exceptions/role/role-not-found.exception';
 import {UserMailService} from '../../services/user-mail.service';
 import {HasherService} from '@/common/application/services/hasher.service';
 import {Uuid} from "@/common/domain/value-objects/uuid.vo";
@@ -13,8 +12,6 @@ import {randomBytes} from "crypto";
 import {FrontendLinkBuilder} from "@/auth/application/services/frontend-link-builder";
 import {UserHasNoVerificationTokenException} from "@/auth/domain/exceptions/user_token_not_found.exception";
 import {TokenHasher} from "@/auth/application/services/token.hasher";
-import {ROLE_REPOSITORY} from '@/auth/domain/repositories/role.repository.interface';
-import type { IRoleRepository } from '@/auth/domain/repositories/role.repository.interface';
 
 @Injectable()
 export class CreateUserAction {
@@ -27,8 +24,6 @@ export class CreateUserAction {
         private readonly dataSource: DataSource,
         @Inject() private readonly frontEndLinkBuilder: FrontendLinkBuilder,
         @Inject() private readonly tokenHasher: TokenHasher,
-        @Inject(ROLE_REPOSITORY)
-        private readonly roleRepository: IRoleRepository
     ) {
     }
 
@@ -42,12 +37,6 @@ export class CreateUserAction {
                 throw new UserEmailAlreadyExistsException()
             }
 
-            const customerRole = await  this.roleRepository.findBySlug('customer')
-
-
-            if (!customerRole) {
-                throw new RoleNotFoundException('customer');
-            }
 
             const token = randomBytes(30).toString('base64')
 
@@ -57,7 +46,7 @@ export class CreateUserAction {
                 context.firstName,
                 context.lastName,
                 token,
-                [customerRole],
+                [],
                 Uuid.generate()
 
             )

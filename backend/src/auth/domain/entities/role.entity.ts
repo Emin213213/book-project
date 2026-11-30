@@ -56,6 +56,10 @@ export class Role {
     return Uuid.fromString(this.id);
   }
 
+  public canBeAssignedToStaff(): boolean {
+    return this.isSystem && (this.slug === "manager" || this.slug === "moderator");
+  }
+
   public static create(
     id: Uuid,
     name: string,

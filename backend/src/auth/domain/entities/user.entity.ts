@@ -51,6 +51,12 @@ export class User {
         type:"varchar",
         nullable:true
     })
+    phone:string | null
+
+    @Column({
+        type:"varchar",
+        nullable:true
+    })
     password: string | null;
 
     @Column({

@@ -16,7 +16,6 @@ type AccessState = {
   readonly retry: () => void;
 };
 
-/** Не сохраняет права в localStorage; до загрузки и при ошибке доступ закрыт. */
 export function useAccess(): AccessState {
   const token = useUserStore((state) => state.accessToken);
   const session = useUserStore((state) => state.authSessionId);

@@ -43,7 +43,12 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
     label: "Замовлення пост.",
   },
   { to: "/admin/fulfillment", icon: "local_shipping", label: "Відправки" },
-  { to: "/admin/managers", icon: "groups", label: "Менеджери" },
+  {
+    to: "/admin/managers",
+    icon: "groups",
+    label: "Користувачі",
+    permission: ACCESS_PERMISSION.VIEW_USERS,
+  },
   {
     to: "/admin/roles",
     icon: "admin_panel_settings",

@@ -5,11 +5,11 @@ import {
     ValidationPipe,
 } from '@nestjs/common';
 import {AppModule} from './app.module';
-import {DocumentBuilder, SwaggerModule} from "@nestjs/swagger";
 import {setupDocs} from "@/common/docs/setup-docs";
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
+    app.enableShutdownHooks();
     app.enableCors();
     setupDocs(app,'api/v1')
     initErrors(app)
@@ -19,7 +19,6 @@ async function bootstrap() {
 }
 
 void bootstrap();
-
 
 function initErrors(app: INestApplication) {
     app.useGlobalPipes(

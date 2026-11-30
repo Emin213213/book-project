@@ -19,7 +19,7 @@ export type OrderStatus =
 export interface Order {
   id: number;
   userId: User['id'] | null;
-  managerId: number | null;
+  managerId: string | null;
   items: OrderItem[];
   customerName: string;
   customerEmail: string;

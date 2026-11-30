@@ -1,9 +1,16 @@
-
-
 export const Permissions = {
     VIEW_DASHBOARD: 'dashboard.view',
+
+
+    /**
+     * @see PermissionGroup.USERS_MANAGEMENT
+     */
+
     VIEW_USERS: 'users.view',
-    MANAGE_USER_ROLES: 'users.manage_roles',
+    CREATE_USERS: 'users.create',
+    UPDATE_USERS: 'users.update',
+    DELETE_USERS: 'users.delete',
+
 
     /**
      * @see PermissionGroup.ROLES_MANAGEMENT

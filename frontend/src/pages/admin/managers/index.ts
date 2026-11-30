@@ -1,1 +1,1 @@
-export { default as ManagersPage } from './ui/ManagersPage';
+export { default as ManagersPage } from '@/modules/manager/ui/ManagersPage';

@@ -2,7 +2,7 @@ import {Inject, Injectable} from "@nestjs/common";
 import {AbstractOauthProvider} from "@/auth/application/services/abstract-oauth-provider";
 import {OauthProviderEnum} from "@/auth/domain/enum/oauth-provider.enum";
 import {OAuth2Client} from "google-auth-library";
-import {ConfigReader} from "@/auth/application/services/config.reader";
+import {AuthConfigReader} from "@/auth/application/services/auth-config.reader";
 import {NetworkUser} from "@/auth/domain/value-objects/network-user.vo";
 import {Email} from "@/auth/domain/value-objects/email.vo";
 import {OauthAuthenticationException} from "@/auth/domain/exceptions/oauth-authentication.exception";
@@ -14,7 +14,7 @@ export class GoogleOauthProvider extends AbstractOauthProvider {
     private client: OAuth2Client
 
     constructor(
-        @Inject() private readonly configReader: ConfigReader,
+        @Inject() private readonly configReader: AuthConfigReader,
         @Inject(ILoggerService) private  readonly  logger:LoggerServiceInterface
     ) {
         super();

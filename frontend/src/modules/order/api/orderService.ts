@@ -3,7 +3,16 @@ import type { User } from '@/modules/user';
 import type { Order, OrderFormData, OrderItem, OrderStatus } from '../model/order.types';
 import initialOrders from './orders.json';
 
-const orders: Order[] = [...initialOrders] as Order[];
+const orders: Order[] = initialOrders.map((order) => {
+  const managerId: unknown = order.managerId;
+
+  return {
+    ...order,
+    // Числовые ID из старых тестовых данных не соответствуют UUID пользователей.
+    managerId: typeof managerId === 'string' ? managerId : null,
+    status: order.status as OrderStatus,
+  };
+});
 let nextId = Math.max(...orders.map(o => o.id)) + 1;
 
 export async function getOrders(): Promise<Order[]> {
@@ -20,7 +29,7 @@ export async function getOrdersByUserId(userId: User['id']): Promise<Order[]> {
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
-export async function assignManager(orderId: number, managerId: number | null): Promise<Order> {
+export async function assignManager(orderId: number, managerId: string | null): Promise<Order> {
   const idx = orders.findIndex(o => o.id === orderId);
   if (idx === -1) throw new Error('Order not found');
   orders[idx] = { ...orders[idx], managerId };

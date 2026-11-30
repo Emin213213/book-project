@@ -5,14 +5,31 @@ import {DefaultAdminRoleName} from "@/auth/domain/constants/default-admin-role-n
 
 export default [
     {
-        name: Permissions.MANAGE_USER_ROLES,
-        description: "Manage User Roles",
+        name: Permissions.VIEW_USERS,
+        description: "View Users",
+        group: PermissionGroup.USERS_MANAGEMENT,
+        roles: [
+            DefaultAdminRoleName.SUPER_ADMIN,
+            DefaultAdminRoleName.ADMIN,
+            DefaultAdminRoleName.MANAGER,
+            DefaultAdminRoleName.MODERATOR,
+        ],
+    },
+    {
+        name: Permissions.CREATE_USERS,
+        description: "Create Users",
         group: PermissionGroup.USERS_MANAGEMENT,
         roles: [DefaultAdminRoleName.SUPER_ADMIN, DefaultAdminRoleName.ADMIN],
     },
     {
-        name: Permissions.VIEW_USERS,
-        description: "View Users",
+        name: Permissions.UPDATE_USERS,
+        description: "Update Users",
+        group: PermissionGroup.USERS_MANAGEMENT,
+        roles: [DefaultAdminRoleName.SUPER_ADMIN, DefaultAdminRoleName.ADMIN],
+    },
+    {
+        name: Permissions.DELETE_USERS,
+        description: "Delete Users",
         group: PermissionGroup.USERS_MANAGEMENT,
         roles: [DefaultAdminRoleName.SUPER_ADMIN, DefaultAdminRoleName.ADMIN],
     },

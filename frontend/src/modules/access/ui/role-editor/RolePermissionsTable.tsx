@@ -9,6 +9,7 @@ const MODULE_LABELS = new Map<string, string>([
   [ACCESS_SUBJECT.AUTHORS, "Автори"],
   [ACCESS_SUBJECT.CATEGORIES, "Категорії"],
   [ACCESS_SUBJECT.ROLES, "Ролі"],
+  [ACCESS_SUBJECT.USERS, "Користувачі"],
   [ACCESS_SUBJECT.PERMISSIONS, "Дозволи"],
 ]);
 

@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { Toaster } from "react-hot-toast";
 import { Outlet } from "react-router-dom";
 
 import { useAccess } from "@/modules/access";
@@ -15,6 +16,7 @@ export default function AdminLayout(): ReactElement {
 
   return (
     <div className={styles.adminBody}>
+      <Toaster position="top-right" />
       <AdminSidebar items={visibleItems} />
       <main className={styles.adminMain}>
         <Outlet />
