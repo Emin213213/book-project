@@ -8,8 +8,6 @@ import type { IUserRepository } from "@/auth/domain/repositories/user.repository
 import type { AuthUser } from "@/common/application/auth/auth-user";
 import type { Uuid } from "@/common/domain/value-objects/uuid.vo";
 
-const SUPER_ADMIN_SLUG = "super-admin";
-
 @Injectable()
 export class DeleteUserAction {
   constructor(@Inject(USER_REPOSITORY) private readonly userRepository: IUserRepository) {}
@@ -24,7 +22,7 @@ export class DeleteUserAction {
       throw new UserNotFoundException();
     }
 
-    if (target.role.some((role) => role.slug === SUPER_ADMIN_SLUG)) {
+    if (target.isSuperAdmin()) {
       throw new SuperAdminDeletionForbiddenException();
     }
 

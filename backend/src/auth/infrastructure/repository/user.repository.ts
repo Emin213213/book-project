@@ -2,7 +2,7 @@ import {Injectable} from '@nestjs/common';
 import {InjectRepository} from '@nestjs/typeorm';
 import {QueryFailedError, Repository, SelectQueryBuilder} from 'typeorm';
 import {User} from '../../domain/entities/user.entity';
-import type {IUserRepository, UserNameUpdate} from '../../domain/repositories/user.repository.interface';
+import type {IUserRepository} from '../../domain/repositories/user.repository.interface';
 import {Email} from "@/auth/domain/value-objects/email.vo";
 import type {Uuid} from "@/common/domain/value-objects/uuid.vo";
 
@@ -29,12 +29,7 @@ export class UserRepository implements IUserRepository {
         });
     }
 
-
-    public async updateName(userId: Uuid, name: UserNameUpdate): Promise<boolean> {
-        const result = await this.repository.update(userId.toString(), name);
-        return (result.affected ?? 0) > 0;
-    }
-
+    
     public async deleteById(userId: Uuid): Promise<boolean> {
         const result = await this.repository.delete(userId.toString());
         return (result.affected ?? 0) > 0;
@@ -116,18 +111,15 @@ export class UserRepository implements IUserRepository {
         qb.andWhere('user.email = :email', {email});
     }
 
-    /** Ищет по вхождению подстроки; `%` и `_` из ввода экранируются, чтобы не стать wildcard. */
     applyEmailSearchFilter(qb: SelectQueryBuilder<User>, emailPart: string): void {
         const escaped = emailPart.replace(/[\\%_]/g, (char) => `\\${char}`);
         qb.andWhere('user.email LIKE :emailSearch', {emailSearch: `%${escaped}%`});
     }
 
-    /** Исключает пользователей без назначенных ролей. */
     applyHasRoleFilter(query: SelectQueryBuilder<User>): void {
         query.andWhere('userRole.id IS NOT NULL');
     }
 
-    /** Оставляет пользователей, у которых есть хотя бы одна из указанных ролей. */
     applyRoleFilter(query: SelectQueryBuilder<User>, roleSlugs: readonly string[]): void {
         if (roleSlugs.length === 0) {
             return;
@@ -136,6 +128,4 @@ export class UserRepository implements IUserRepository {
         query.innerJoin(`${query.alias}.role`, 'filteredRole');
         query.andWhere('filteredRole.slug IN (:...roleSlugs)', {roleSlugs});
     }
-
-
 }

@@ -38,6 +38,8 @@ type AdminUser = {
   readonly lastName: string | null;
   readonly email: string;
   readonly roles: readonly { readonly id: string; readonly name: string; readonly slug: string }[];
+  /** ISO-дата регистрации. */
+  readonly createdAt: string;
 };
 
 @Controller("admin/users")
@@ -63,6 +65,7 @@ export class AdminUserController {
       lastName: user.lastName,
       email: user.email.value,
       roles: user.role.map(({ id, name, slug }) => ({ id, name, slug })),
+      createdAt: user.createdAt.toISOString(),
     }));
 
     return PaginatedResource.make(items, total, context);
@@ -83,8 +86,9 @@ export class AdminUserController {
   public async update(
     @Param("userId", new ParseUUIDPipe()) userId: string,
     @Body() context: AdminUpdateUserDto,
+    @CurrentUser() auth: AuthContext,
   ): Promise<void> {
-    await this.updateUserAction.handle(Uuid.fromString(userId), context);
+    await this.updateUserAction.handle(auth.user, Uuid.fromString(userId), context);
   }
 
   @Delete(":userId")
@@ -105,8 +109,13 @@ export class AdminUserController {
   public async assignRole(
     @Param("userId", new ParseUUIDPipe()) userId: string,
     @Param("roleId", new ParseUUIDPipe()) roleId: string,
+    @CurrentUser() auth: AuthContext,
   ): Promise<void> {
-    await this.assignUserRoleAction.handle(Uuid.fromString(userId), Uuid.fromString(roleId));
+    await this.assignUserRoleAction.handle(
+      auth.user,
+      Uuid.fromString(userId),
+      Uuid.fromString(roleId),
+    );
   }
 
 
@@ -117,7 +126,12 @@ export class AdminUserController {
   public async removeRole(
     @Param("userId", new ParseUUIDPipe()) userId: string,
     @Param("roleId", new ParseUUIDPipe()) roleId: string,
+    @CurrentUser() auth: AuthContext,
   ): Promise<void> {
-    await this.removeUserRoleAction.handle(Uuid.fromString(userId), Uuid.fromString(roleId));
+    await this.removeUserRoleAction.handle(
+      auth.user,
+      Uuid.fromString(userId),
+      Uuid.fromString(roleId),
+    );
   }
 }

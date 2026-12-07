@@ -2,39 +2,36 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { toast } from "react-hot-toast";
-import { Link } from "react-router-dom";
 
 import { ACCESS_PERMISSION, useAccess } from "@/modules/access";
 import { useUserStore } from "@/modules/user";
 import { deleteAdminUser, searchAdminUsers } from "@/modules/user/api/adminUserService";
 import type { AdminUser } from "@/modules/user/api/adminUserService";
-import AdminCard from "@/shared/ui/admin-card/AdminCard";
 import { useDebouncedValue } from "@/shared/lib/useDebouncedValue";
-import AdminHeader from "@/shared/ui/admin-header/AdminHeader";
-import tableStyles from "@/shared/ui/admin-table/AdminTable.module.css";
 import EmptyState from "@/shared/ui/EmptyState";
 import Icon from "@/shared/ui/Icon";
 import Modal from "@/shared/ui/Modal";
 import Pagination from "@/shared/ui/Pagination";
 import styles from "@/pages/admin/managers/ui/ManagersPage.module.css";
 
-import CreateUserCard from "./CreateUserCard";
-import UserSearchCard from "./UserSearchCard";
+import CreateUserModal from "./CreateUserModal";
+import UserFiltersModal from "./UserFiltersModal";
+import UserSearchField from "./UserSearchField";
+import UsersTable from "./UsersTable";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
-function formatUsersCount(total: number, emailSearch: string): string {
-  return emailSearch ? `Знайдено: ${total}` : `Усього: ${total}`;
-}
+type OpenDialog = "create" | "filters" | undefined;
 
-function getUserDisplayName(user: AdminUser): string {
-  const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
-  return fullName || user.email;
+function formatUsersCount(total: number, isFiltered: boolean): string {
+  return isFiltered ? `Знайдено: ${total}` : `Усього: ${total}`;
 }
 
 export default function ManagersPage(): ReactElement {
   const [page, setPage] = useState(1);
   const [emailQuery, setEmailQuery] = useState("");
+  const [roleSlugs, setRoleSlugs] = useState<readonly string[]>([]);
+  const [openDialog, setOpenDialog] = useState<OpenDialog>(undefined);
   const emailSearch = useDebouncedValue(emailQuery.trim(), SEARCH_DEBOUNCE_MS);
   const [userToDelete, setUserToDelete] = useState<AdminUser | undefined>(undefined);
 
@@ -42,15 +39,16 @@ export default function ManagersPage(): ReactElement {
   const queryClient = useQueryClient();
   const access = useAccess();
   const canManageRoles = access.canAccess(ACCESS_PERMISSION.UPDATE_USERS);
-  const canAssignRoles = canManageRoles && access.canAccess(ACCESS_PERMISSION.VIEW_ROLES);
+  const canViewRoles = access.canAccess(ACCESS_PERMISSION.VIEW_ROLES);
+  const canAssignRoles = canManageRoles && canViewRoles;
   const canDeleteUsers = access.canAccess(ACCESS_PERMISSION.DELETE_USERS);
   const canCreateUsers = access.canAccess(ACCESS_PERMISSION.CREATE_USERS);
-  const canShowActions = canAssignRoles || canDeleteUsers;
+  const isFiltered = emailSearch !== "" || roleSlugs.length > 0;
 
-  const usersQueryKey = ["admin-users", { page, session, emailSearch }] as const;
+  const usersQueryKey = ["admin-users", { page, session, emailSearch, roleSlugs }] as const;
   const usersQuery = useQuery({
     queryKey: usersQueryKey,
-    queryFn: ({ signal }) => searchAdminUsers(page, emailSearch, signal),
+    queryFn: ({ signal }) => searchAdminUsers(page, { emailSearch, roleSlugs }, signal),
     // Пока грузится новый результат поиска, таблица показывает предыдущий, а не мигает.
     placeholderData: keepPreviousData,
   });
@@ -84,6 +82,12 @@ export default function ManagersPage(): ReactElement {
     setPage(1);
   }
 
+  function applyRoleFilter(nextRoleSlugs: readonly string[]): void {
+    setRoleSlugs(nextRoleSlugs);
+    setPage(1);
+    setOpenDialog(undefined);
+  }
+
   function closeDeleteDialog(): void {
     if (deleteUser.isPending) {
       return;
@@ -94,26 +98,54 @@ export default function ManagersPage(): ReactElement {
   }
 
   return (
-    <>
-      <AdminHeader title="Користувачі" />
-
-      <UserSearchCard
-        value={emailQuery}
-        isSearching={emailQuery.trim() !== emailSearch || usersQuery.isFetching}
-        onChange={changeEmailQuery}
-      />
-
-      {canCreateUsers && <CreateUserCard />}
-
-      <AdminCard
-        title="Список користувачів"
-        icon="group"
-        headerRight={usersPage && (
-          <span className={styles.countBadge}>
-            {formatUsersCount(usersPage.meta.total, emailSearch)}
-          </span>
+    <div className={styles.page}>
+      <header className={styles.pageHeader}>
+        <div>
+          <h1 className={styles.pageTitle}>Користувачі</h1>
+          <p className={styles.pageSubtitle}>Пошук, фільтри та керування ролями</p>
+        </div>
+        {canCreateUsers && (
+          <button
+            type="button"
+            className={`${styles.btnPrimary} ${styles.btnWithIcon}`}
+            onClick={() => setOpenDialog("create")}
+          >
+            <Icon name="add" />
+            Додати користувача
+          </button>
         )}
-      >
+      </header>
+
+      <section className={styles.listCard}>
+        <div className={styles.listHeader}>
+          <div className={styles.listTitleGroup}>
+            <h2 className={styles.listTitle}>Список користувачів</h2>
+            {usersPage && (
+              <span className={styles.countBadge}>
+                {formatUsersCount(usersPage.meta.total, isFiltered)}
+              </span>
+            )}
+          </div>
+          <div className={styles.listTools}>
+            <UserSearchField
+              value={emailQuery}
+              isSearching={emailQuery.trim() !== emailSearch || usersQuery.isFetching}
+              onChange={changeEmailQuery}
+            />
+            {canViewRoles && (
+              <button
+                type="button"
+                className={`${styles.btnCancel} ${styles.btnWithIcon}`}
+                onClick={() => setOpenDialog("filters")}
+              >
+                <Icon name="filter_alt" />
+                Фільтри
+                {roleSlugs.length > 0 && <span className={styles.filterDot} aria-label="активні" />}
+              </button>
+            )}
+          </div>
+        </div>
+
         {usersQuery.isPending && (
           <p className={styles.listStatus} role="status">Завантаження користувачів…</p>
         )}
@@ -132,70 +164,42 @@ export default function ManagersPage(): ReactElement {
         {usersPage && usersPage.data.length === 0 && (
           <EmptyState
             icon="person_search"
-            message={emailSearch ? `Нічого не знайдено за «${emailSearch}»` : "Користувачів немає"}
+            message={isFiltered ? "Нічого не знайдено за цими умовами" : "Користувачів немає"}
           />
         )}
         {usersPage && usersPage.data.length > 0 && (
           <>
-            <div className={tableStyles.tableWrapper}>
-              <table className={tableStyles.table} aria-label="Користувачі">
-                <thead>
-                  <tr>
-                    <th scope="col">Ім’я</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Ролі</th>
-                    {canShowActions && <th scope="col">Дії</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {usersPage.data.map((user) => (
-                    <tr key={user.id}>
-                      <td>{getUserDisplayName(user)}</td>
-                      <td>{user.email}</td>
-                      <td>{user.roles.map((role) => role.name).join(", ") || "Без ролей"}</td>
-                      {canShowActions && (
-                        <td>
-                          <div className={tableStyles.tableActions}>
-                            {canAssignRoles && (
-                              <Link
-                                to={`/admin/managers/${user.id}`}
-                                state={{ user }}
-                                className={`${tableStyles.btnTable} ${tableStyles.btnEdit}`}
-                                aria-label={`Редагувати користувача ${user.email}`}
-                                title="Редагувати користувача"
-                              >
-                                <Icon name="edit" />
-                              </Link>
-                            )}
-                            {canDeleteUsers && (
-                              <button
-                                type="button"
-                                className={`${tableStyles.btnTable} ${tableStyles.btnDelete}`}
-                                aria-label={`Видалити користувача ${user.email}`}
-                                title="Видалити користувача"
-                                onClick={() => setUserToDelete(user)}
-                              >
-                                <Icon name="delete_outline" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {usersPage.meta.last_page > 1 && (
-              <Pagination
-                page={usersPage.meta.current_page}
-                totalPages={usersPage.meta.last_page}
-                onPageChange={setPage}
-              />
-            )}
+            <UsersTable
+              users={usersPage.data}
+              canEdit={canAssignRoles}
+              canDelete={canDeleteUsers}
+              onDelete={setUserToDelete}
+            />
+            <footer className={styles.listFooter}>
+              <span>Показано {usersPage.data.length} з {usersPage.meta.total}</span>
+              {usersPage.meta.last_page > 1 && (
+                <Pagination
+                  page={usersPage.meta.current_page}
+                  totalPages={usersPage.meta.last_page}
+                  onPageChange={setPage}
+                />
+              )}
+            </footer>
           </>
         )}
-      </AdminCard>
+      </section>
+
+      {canCreateUsers && openDialog === "create" && (
+        <CreateUserModal onClose={() => setOpenDialog(undefined)} />
+      )}
+
+      {canViewRoles && openDialog === "filters" && (
+        <UserFiltersModal
+          roleSlugs={roleSlugs}
+          onApply={applyRoleFilter}
+          onClose={() => setOpenDialog(undefined)}
+        />
+      )}
 
       {canDeleteUsers && userToDelete && (
         <Modal isOpen onClose={closeDeleteDialog} title="Видалити користувача">
@@ -227,6 +231,6 @@ export default function ManagersPage(): ReactElement {
           </div>
         </Modal>
       )}
-    </>
+    </div>
   );
 }

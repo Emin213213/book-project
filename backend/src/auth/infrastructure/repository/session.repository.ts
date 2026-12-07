@@ -12,7 +12,6 @@ export class SessionRepository implements ISessionRepository {
     private readonly repository: Repository<Session>,
   ) {}
 
-  /** Выполняет операцию в транзакции, блокируя сессию до её завершения. */
   async withLockedRefreshSession<T>(
     hash: string,
     operation: (session: Session | undefined, repository: ISessionRepository) => Promise<T>,
@@ -48,7 +47,6 @@ export class SessionRepository implements ISessionRepository {
     );
   }
 
-  /** Ищет сессию по текущему refresh-хешу независимо от срока и отзыва. */
   async findByRefreshTokenHash(hash: string): Promise<Session | undefined> {
     const session = await this.repository.findOne({
       where: { refreshTokenHash: hash },
@@ -58,7 +56,6 @@ export class SessionRepository implements ISessionRepository {
     return session ?? undefined;
   }
 
-  /** Ищет сессию по предыдущему refresh-хешу, включая отозванные сессии. */
   async findByPreviousRefreshTokenHash(hash: string): Promise<Session | undefined> {
     const session = await this.repository
       .createQueryBuilder('session')
@@ -68,7 +65,6 @@ export class SessionRepository implements ISessionRepository {
     return session ?? undefined;
   }
 
-  /** Отзывает сессию, не перезаписывая уже зарегистрированный отзыв. */
   async revoke(sessionId: Uuid, reason: string): Promise<void> {
     await this.repository.update(
       { id: sessionId, revokedAt: IsNull() },
