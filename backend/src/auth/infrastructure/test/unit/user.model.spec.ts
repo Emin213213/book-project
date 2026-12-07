@@ -11,7 +11,7 @@ import {Uuid} from "@/common/domain/value-objects/uuid.vo";
             const firstName = 'Joe'
             const lastName = 'Goldberg'
 
-            const user = User.createUserByEmail(email,password,firstName,lastName,'test-verification-token',[],Uuid.generate())
+            const user = User.createUserByEmail(email,password,firstName,lastName,[],Uuid.generate())
 
             expect(user.email).toEqual(email)
         } )

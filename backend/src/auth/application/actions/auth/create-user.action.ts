@@ -8,9 +8,7 @@ import {UserEmailAlreadyExistsException} from '../../../domain/exceptions/user-e
 import {UserMailService} from '../../services/user-mail.service';
 import {HasherService} from '@/common/application/services/hasher.service';
 import {Uuid} from "@/common/domain/value-objects/uuid.vo";
-import {randomBytes} from "crypto";
 import {FrontendLinkBuilder} from "@/auth/application/services/frontend-link-builder";
-import {UserHasNoVerificationTokenException} from "@/auth/domain/exceptions/user_token_not_found.exception";
 import {TokenHasher} from "@/auth/application/services/token.hasher";
 
 @Injectable()
@@ -29,6 +27,8 @@ export class CreateUserAction {
 
     public async handle(context: CreateUserDto): Promise<void> {
 
+        const verificationToken = this.tokenHasher.generate();
+
         const user = await this.dataSource.transaction(async (entityManager) => {
 
             const existing = await this.userRepository.findByEmail(context.email)
@@ -38,23 +38,16 @@ export class CreateUserAction {
             }
 
 
-            const token = randomBytes(30).toString('base64')
-
             const newUser = User.createUserByEmail(
                 context.email,
                 await this.hasher.hash(context.password),
                 context.firstName,
                 context.lastName,
-                token,
                 [],
                 Uuid.generate()
 
             )
-            newUser.generateEmailVerificationToken()
-
-            if (!newUser.emailVerificationToken) {
-                throw new UserHasNoVerificationTokenException()
-            }
+            newUser.setEmailVerificationToken(this.tokenHasher.hash(verificationToken));
 
             await entityManager.save(newUser);
 
@@ -62,15 +55,8 @@ export class CreateUserAction {
 
         });
 
-        if (!user.firstName) {
-            throw new UserEmailAlreadyExistsException()
-        }
-
-        if (!user.emailVerificationToken) {
-            throw new UserHasNoVerificationTokenException()
-        }
-        const link = this.frontEndLinkBuilder.buildVerifyEmailLink(this.tokenHasher.hash(user.emailVerificationToken))
-        await this.userMailService.sendWelcome(user.email.value, user.firstName, link);
+        const link = this.frontEndLinkBuilder.buildVerifyEmailLink(verificationToken);
+        await this.userMailService.sendWelcome(user.email.value, context.firstName, link);
 
 
     }

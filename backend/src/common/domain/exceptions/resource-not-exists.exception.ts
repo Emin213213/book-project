@@ -1,18 +1,20 @@
-import { HttpException } from '@nestjs/common';
-import { ErrorCode } from '../../infrastructure/http/error-code.enum';
+import { HttpStatus } from "@nestjs/common";
 
-export class ResourceNotExistsException extends HttpException {
-  private readonly errorCode: string;
+import { DomainException } from "@/common/domain/domain.exception";
+import { ErrorCode } from "@/common/infrastructure/http/error-code.enum";
+
+/** Сообщает, что запрошенный ресурс не найден. */
+export class ResourceNotExistsException extends DomainException {
+  public override readonly statusCode = HttpStatus.NOT_FOUND;
 
   constructor(
     message: string,
-    errorCode: string = ErrorCode.RESOURCE_NOT_FOUND,
+    private readonly errorCode: string = ErrorCode.RESOURCE_NOT_FOUND,
   ) {
-    super(message, 404);
-    this.errorCode = errorCode;
+    super(message);
   }
 
-  getErrorCode(): string {
+  public getErrorCode(): string {
     return this.errorCode;
   }
 }

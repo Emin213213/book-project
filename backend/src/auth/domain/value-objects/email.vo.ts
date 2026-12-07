@@ -1,17 +1,26 @@
-import {InvalidEmailException} from "@/auth/domain/exceptions/invalid.email.exception";
+import { InvalidEmailException } from "@/auth/domain/exceptions/invalid.email.exception";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 
 export class Email {
-  constructor(public readonly value: string) {
-    if (!value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
-      throw new InvalidEmailException()
+  public readonly value: string;
+
+
+  constructor(rawValue: string) {
+    const normalized = rawValue.trim().toLowerCase();
+    if (!EMAIL_PATTERN.test(normalized)) {
+      throw new InvalidEmailException();
     }
+
+    this.value = normalized;
   }
 
-  toString(): string {
+  public toString(): string {
     return this.value;
   }
 
-  equals(other: Email): boolean {
+  public equals(other: Email): boolean {
     return this.value === other.value;
   }
 }

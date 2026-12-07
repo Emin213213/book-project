@@ -14,6 +14,13 @@ import {Session} from "@/auth/domain/entities/session.entity";
 import {randomBytes} from "crypto";
 import {NetworkUser} from "@/auth/domain/value-objects/network-user.vo";
 import {Role} from "@/auth/domain/entities/role.entity";
+import {InvalidUserNameException} from "@/auth/domain/exceptions/user/invalid-user-name.exception";
+import {VerificationEmailTokenException} from "@/auth/domain/exceptions/verification_email_token.exception";
+import {EmailVerificationTokenExpiredException} from "@/auth/domain/exceptions/email-verification-token-expired.exception";
+
+const EMAIL_VERIFICATION_TTL_MINUTES = 60;
+const MS_PER_MINUTE = 60_000;
+const SUPER_ADMIN_SLUG = "super-admin";
 
 @Entity('users')
 export class User {
@@ -156,7 +163,6 @@ export class User {
         password: string,
         firstName: string,
         lastName: string,
-        token:string,
         role:Role[],
         id: Uuid
     ): User {
@@ -165,7 +171,6 @@ export class User {
         user.lastName = lastName;
         user.email = email;
         user.password = password
-        user.emailVerificationToken = token;
         user.role = role;
         user.id = id.toString();
         return user
@@ -195,18 +200,71 @@ export class User {
     }
 
 
+
+    public rename(firstName: string | undefined, lastName: string | undefined): void {
+        const nextFirstName = firstName === undefined ? this.firstName : User.normalizeName(firstName);
+        const nextLastName = lastName === undefined ? this.lastName : User.normalizeName(lastName);
+
+        this.firstName = nextFirstName;
+        this.lastName = nextLastName;
+    }
+
+    private static normalizeName(name: string): string {
+        const trimmed = name.trim();
+        if (trimmed === "") {
+            throw new InvalidUserNameException();
+        }
+
+        return trimmed;
+    }
+
+
+    public changeEmail(newEmail: Email): boolean {
+        if (this.email.equals(newEmail)) {
+            return false;
+        }
+
+        this.email = newEmail;
+
+        return true;
+    }
+
+
+    /** Супер-админ защищён от изменений и удаления со стороны других администраторов. */
+    public isSuperAdmin(): boolean {
+        return this.role.some((role) => role.slug === SUPER_ADMIN_SLUG);
+    }
+
+
     public generateToken(): this {
         const token = randomBytes(30).toString('base64')
         this.passwordResetToken = token
         return this
     }
 
-    public  generateEmailVerificationToken(ttl:number = 60):this {
-        this.emailVerificationToken  = randomBytes(30).toString('base64')
+ 
+    public setEmailVerificationToken(
+        tokenHash: string,
+        ttlMinutes: number = EMAIL_VERIFICATION_TTL_MINUTES,
+    ): void {
+        this.emailVerificationToken = tokenHash;
+        this.emailVerificationTokenExpiresAt = new Date(Date.now() + ttlMinutes * MS_PER_MINUTE);
+    }
 
-        this.emailVerificationTokenExpiresAt = new Date(Date.now() + ttl * 60 * 1000)
 
-        return  this
+    public markEmailVerified(): void {
+        const expiresAt = this.emailVerificationTokenExpiresAt;
+        if (!expiresAt) {
+            throw new VerificationEmailTokenException();
+        }
+
+        if (expiresAt < new Date()) {
+            throw new EmailVerificationTokenExpiredException();
+        }
+
+        this.emailVerifiedAt = new Date();
+        this.emailVerificationToken = null;
+        this.emailVerificationTokenExpiresAt = null;
     }
 
 

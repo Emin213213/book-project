@@ -6,24 +6,17 @@ import type { Uuid } from "@/common/domain/value-objects/uuid.vo";
 
 export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
 
-/** Поля имени, которые администратор может изменить частично. */
-export type UserNameUpdate = {
-    readonly firstName?: string;
-    readonly lastName?: string;
-};
-
-export interface IUserRepository {
+export interface  IUserRepository {
     save(user: User): Promise<User>;
 
     findById(userId: Uuid): Promise<User | null>;
-
-    updateName(userId: Uuid, name: UserNameUpdate): Promise<boolean>;
 
     deleteById(userId: Uuid): Promise<boolean>;
 
     addRole(userId: Uuid, roleId: Uuid): Promise<void>;
 
     removeRole(userId: Uuid, roleId: Uuid): Promise<void>;
+
 
     findByEmail(email: Email | undefined): Promise<User | null>;
 
@@ -46,7 +39,5 @@ export interface IUserRepository {
     applyHasRoleFilter(query: SelectQueryBuilder<User>): void;
 
     applyRoleFilter(query: SelectQueryBuilder<User>, roleSlugs: readonly string[]): void;
-
-    
 
 }

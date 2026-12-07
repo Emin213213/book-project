@@ -5,19 +5,23 @@ import { toast } from "react-hot-toast";
 
 import { ErrorCode } from "@/modules/user";
 import { createAdminUser } from "@/modules/user/api/adminUserService";
-import type { NewAdminUser } from "@/modules/user/api/adminUserService";
+import type { CreateAdminUser } from "@/modules/user/api/adminUserService";
 import { getApiErrorCode } from "@/shared/api/getApiErrorCode";
-import AdminCard from "@/shared/ui/admin-card/AdminCard";
+import Modal from "@/shared/ui/Modal";
 import styles from "@/pages/admin/managers/ui/ManagersPage.module.css";
 
 /** Минимальная длина пароля — совпадает с `@MinLength(6)` в `CreateUserDto` на бэкенде. */
 const PASSWORD_MIN_LENGTH = 6;
 
-const EMPTY_FORM: NewAdminUser = {
+const EMPTY_FORM: CreateAdminUser = {
   firstName: "",
   lastName: "",
   email: "",
   password: "",
+};
+
+type CreateUserModalProps = {
+  readonly onClose: () => void;
 };
 
 function describeCreateError(error: unknown): string {
@@ -28,9 +32,9 @@ function describeCreateError(error: unknown): string {
   return "Не вдалося додати користувача. Перевірте дані та спробуйте ще раз.";
 }
 
-/** Карточка создания пользователя через `POST /admin/users`. */
-export default function CreateUserCard(): ReactElement {
-  const [form, setForm] = useState<NewAdminUser>(EMPTY_FORM);
+/** Модалка создания пользователя через `POST /admin/users`. */
+export default function CreateUserModal({ onClose }: CreateUserModalProps): ReactElement {
+  const [form, setForm] = useState<CreateAdminUser>(EMPTY_FORM);
   const queryClient = useQueryClient();
 
   const createUser = useMutation({
@@ -38,16 +42,22 @@ export default function CreateUserCard(): ReactElement {
     onSuccess: async () => {
       // Сбрасываем все страницы и варианты поиска списка: ключи сравниваются по префиксу.
       await queryClient.invalidateQueries({ queryKey: ["admin-users"] });
-      setForm(EMPTY_FORM);
       toast.success("Користувача додано");
+      onClose();
     },
   });
 
-  function changeField(field: keyof NewAdminUser, value: string): void {
+  function changeField(field: keyof CreateAdminUser, value: string): void {
     setForm((current) => ({ ...current, [field]: value }));
     // Старая ошибка («email вже існує») исчезает, как только пользователь начинает исправлять.
     if (createUser.isError) {
       createUser.reset();
+    }
+  }
+
+  function closeUnlessPending(): void {
+    if (!createUser.isPending) {
+      onClose();
     }
   }
 
@@ -68,7 +78,7 @@ export default function CreateUserCard(): ReactElement {
   }
 
   return (
-    <AdminCard title="Додати користувача" icon="person_add">
+    <Modal isOpen onClose={closeUnlessPending} title="Новий користувач">
       <form className={styles.createForm} onSubmit={handleSubmit}>
         <div className={styles.createGrid}>
           <label className={styles.group}>
@@ -91,7 +101,7 @@ export default function CreateUserCard(): ReactElement {
               onChange={(event) => changeField("lastName", event.target.value)}
             />
           </label>
-          <label className={styles.group}>
+          <label className={`${styles.group} ${styles.fullWidth}`}>
             <span className={styles.label}>Email</span>
             <input
               className={styles.input}
@@ -114,30 +124,31 @@ export default function CreateUserCard(): ReactElement {
               value={form.password}
               onChange={(event) => changeField("password", event.target.value)}
             />
-            <span className={styles.fieldHint}>
-              Мінімум {PASSWORD_MIN_LENGTH} символів
-            </span>
+            <span className={styles.fieldHint}>Мінімум {PASSWORD_MIN_LENGTH} символів</span>
           </label>
         </div>
+        <p className={styles.fieldHint}>
+          Користувач отримає роль Customer і лист для підтвердження email.
+        </p>
         {createUser.isError && (
           <p className={styles.modalError} role="alert">
             {describeCreateError(createUser.error)}
           </p>
         )}
-        <div className={styles.createActions}>
-          <p className={styles.fieldHint}>
-            Новий користувач отримає роль Customer і лист для підтвердження
-            email.
-          </p>
+        <div className={styles.modalFooter}>
           <button
-            type="submit"
-            className={styles.btnPrimary}
+            type="button"
+            className={styles.btnCancel}
             disabled={createUser.isPending}
+            onClick={closeUnlessPending}
           >
-            {createUser.isPending ? "Додаємо…" : "Додати користувача"}
+            Скасувати
+          </button>
+          <button type="submit" className={styles.btnPrimary} disabled={createUser.isPending}>
+            {createUser.isPending ? "Створюємо…" : "Створити"}
           </button>
         </div>
       </form>
-    </AdminCard>
+    </Modal>
   );
 }

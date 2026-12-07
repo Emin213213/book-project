@@ -10,6 +10,7 @@ export type AdminUser = {
     readonly name: string;
     readonly slug: string;
   }[];
+  readonly createdAt: string;
 };
 
 export type CreateAdminUser = {
@@ -29,12 +30,24 @@ export type AdminUsersPage = {
   };
 };
 
+export type AdminUsersSearch = {
+  readonly emailSearch: string;
+  readonly roleSlugs: readonly string[];
+};
+
+export type UpdateAdminUser = {
+  readonly firstName?: string;
+  readonly lastName?: string;
+  readonly email?: string;
+};
+
+
 const USERS_PER_PAGE = 15;
 
 type AdminUsersFilters = {
   readonly email?: string;
   readonly emailSearch?: string;
-  readonly roleSlugs?: string;
+  readonly roleSlugs?: string | readonly string[];
   readonly withRole?: "true";
 };
 
@@ -45,6 +58,7 @@ async function fetchAdminUsers(
 ): Promise<AdminUsersPage> {
   const response = await API_CLIENT.get<AdminUsersPage>("/admin/users", {
     params: { page, per_page: USERS_PER_PAGE, ...filters },
+    paramsSerializer: { indexes: null },
     signal,
   });
 
@@ -59,16 +73,15 @@ export async function getAdminUsers(
   return fetchAdminUsers(page, signal, { roleSlugs: roleSlug });
 }
 
-/**
- * Возвращает страницу всех пользователей; при непустом `emailSearch` — только тех,
- * чей email содержит эту подстроку.
- */
 export async function searchAdminUsers(
   page: number,
-  emailSearch: string,
+  search: AdminUsersSearch,
   signal?: AbortSignal,
 ): Promise<AdminUsersPage> {
-  return fetchAdminUsers(page, signal, emailSearch ? { emailSearch } : undefined);
+  return fetchAdminUsers(page, signal, {
+    emailSearch: search.emailSearch || undefined,
+    roleSlugs: search.roleSlugs.length > 0 ? search.roleSlugs : undefined,
+  });
 }
 
 export async function findAdminUserByEmail(
@@ -84,6 +97,12 @@ export async function findAdminUserByEmail(
 
 export async function createAdminUser(user: CreateAdminUser): Promise<void> {
   await API_CLIENT.post("/admin/users", user);
+}
+
+
+
+export async function updateAdminUser(userId: string, changes: UpdateAdminUser): Promise<void> {
+  await API_CLIENT.patch(`/admin/users/${userId}`, changes);
 }
 
 export async function assignAdminUserRole(userId: string, roleId: string): Promise<void> {

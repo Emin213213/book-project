@@ -186,7 +186,6 @@ class CreateAdminCommand {
       input.password,
       input.firstName,
       input.lastName,
-      "",
       [],
       Uuid.generate(),
     );

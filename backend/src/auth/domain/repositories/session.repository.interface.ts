@@ -17,13 +17,10 @@ export interface ISessionRepository {
   save(session: Session): Promise<Session>;
 
   findActiveByAccessTokenHash(hash: string): Promise<Session | null>;
-  /** Ищет сессию по текущему refresh-хешу, включая отозванные сессии. */
   findByRefreshTokenHash(hash: string): Promise<Session | undefined>;
 
-  /** Ищет сессию по предыдущему refresh-хешу для обнаружения повторного использования. */
   findByPreviousRefreshTokenHash(hash: string): Promise<Session | undefined>;
 
-  /** Отзывает активную сессию, сохраняя причину первого отзыва. */
   revoke(sessionId: Uuid, reason: string): Promise<void>;
 
   revokeAllForUser(userId: Uuid): Promise<void>;
