@@ -35,14 +35,5 @@ export class UserMailService extends MailService {
         });
     }
 
-    async sendEmailChangedNotice(oldEmail: Email, name: string, newEmail: Email): Promise<void> {
-        await this.send({
-            to: oldEmail.value,
-            subject: "Your email address was changed",
-            template: "email-changed",
-            data: { name, newEmail: newEmail.value },
-        });
-    }
-
 
 }
