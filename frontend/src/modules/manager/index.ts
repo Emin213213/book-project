@@ -1,2 +1,3 @@
 export type { Manager } from './model/manager.types';
-export { useManagersStore } from './model/useManagersStore';
+export { useManagersQuery } from './model/useManagersQuery';
+export { default as RoleBadges } from './ui/RoleBadge';

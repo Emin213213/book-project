@@ -1,7 +1,5 @@
-export interface Manager {
-  id: number;
-  name: string;
-  email: string;
-  role: 'senior' | 'manager';
-  avatar: string | null;
-}
+/** Менеджер, доступный для назначения на заказ. */
+export type Manager = {
+  readonly id: string;
+  readonly name: string;
+};

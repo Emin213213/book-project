@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { InvalidUuidException } from "@/common/domain/exceptions/invalid-uuid.exception";
 
 
 export class Uuid {
@@ -10,25 +11,25 @@ export class Uuid {
     private static isValid(value: string) {
         const patterns = value.split('-')
         if (patterns.length !== 5) {
-            throw new Error('Invalid UUID format');
+            throw new InvalidUuidException();
         }
         if (patterns[0]?.length !== 8) {
-            throw new Error('Invalid UUID format');
+            throw new InvalidUuidException();
         }
         if (patterns[1]?.length !== 4) {
-            throw new Error('Invalid UUID format');
+            throw new InvalidUuidException();
 
         }
         if (patterns[2]?.length !== 4) {
-            throw new Error('Invalid UUID format');
+            throw new InvalidUuidException();
 
         }
         if (patterns[3]?.length !== 4) {
-            throw new Error('Invalid UUID format');
+            throw new InvalidUuidException();
 
         }
         if (patterns[4]?.length !== 12) {
-            throw new Error('Invalid UUID format');
+            throw new InvalidUuidException();
 
         }
 

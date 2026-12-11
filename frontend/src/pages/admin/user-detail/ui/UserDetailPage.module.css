@@ -1,0 +1,312 @@
+/* ---------- Каркас ---------- */
+
+.page {
+  padding-top: 20px;
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-white);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 20px;
+}
+
+.main,
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+
+.breadcrumbLink {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-primary);
+  transition: opacity var(--transition);
+}
+
+.breadcrumbLink:hover {
+  opacity: 0.7;
+}
+
+.breadcrumbLink :global(.material-icons-outlined) {
+  font-size: 1.1rem;
+}
+
+.breadcrumbSep {
+  color: var(--text-muted);
+}
+
+.breadcrumbCurrent {
+  color: var(--text-secondary);
+}
+
+/* ---------- Шапка профілю ---------- */
+
+.profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 20px;
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  color: #075985;
+  background: #e0f2fe;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.profileInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profileTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.profileName {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.profileEmail {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.profileMeta {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+}
+
+.profileMeta dt {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.profileMeta dd {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- Секції ---------- */
+
+.sectionHeader {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sectionDescription {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.sectionBody {
+  padding: 16px 20px 18px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  margin-bottom: 6px;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  background: var(--bg-white);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+/* ---------- Збереження форми ---------- */
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btnPrimary {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-white);
+  background: var(--black);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: #333;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Ролі ---------- */
+
+.roleOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.roleOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.roleOption input {
+  margin: 3px 0 0;
+  accent-color: var(--black);
+}
+
+.roleOptionActive {
+  border-color: var(--text-primary);
+  background: #fafafa;
+}
+
+.roleText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.roleName {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.roleDescription {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* ---------- Бокова колонка ---------- */
+
+.sideCard {
+  padding: 16px;
+}
+
+.sideTitle {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.statList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.statRow dt {
+  color: var(--text-secondary);
+}
+
+.statRow dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- Статуси ---------- */
+
+.hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.hintError {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 760px) {
+  .layout,
+  .fieldGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profileMeta {
+    width: 100%;
+  }
+}

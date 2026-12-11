@@ -1,4 +1,4 @@
-import {Email} from "@/user/domain/value-objects/email.vo";
+import {Email} from "@/auth/domain/value-objects/email.vo";
 import {Uuid} from "@/common/domain/value-objects/uuid.vo";
 
 export class AuthUser {

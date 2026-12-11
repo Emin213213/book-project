@@ -1,5 +1,5 @@
-import { STR_HELPER } from "@/common/application/ports/str-helper.interface";
-import { Str } from "@/common/infrastructure/service/str";
+import {STR_HELPER} from "@/common/application/ports/str-helper.interface";
+import {Str} from "@/common/infrastructure/service/str";
 import {Global, Module} from '@nestjs/common';
 import {APP_FILTER} from '@nestjs/core';
 import {MailerModule} from '@nestjs-modules/mailer';
@@ -10,38 +10,34 @@ import {HasherService} from './application/services/hasher.service';
 import {TemplateService} from "@/common/infrastructure/service/template.service";
 import {TEMPLATE_SERVICE} from "@/common/domain/contracts/template.service.interface";
 import {ConfigReader} from "@/common/application/services/config.reader";
-import {mailConfig} from "@/common/infrastructure/config/mail.config";
-import {ConfigType,ConfigModule} from "@nestjs/config";
+import {ConfigModule, ConfigType} from "@nestjs/config";
+import {CACHE_SERVICE} from "@/common/domain/contracts/cache.service.interface";
+import {CacheService} from "@/common/infrastructure/service/cache.service";
 import {HandlebarsAdapter} from "@nestjs-modules/mailer/adapters/handlebars.adapter";
 import {ILoggerService} from "@/common/application/services/tokens";
-import {LoggerService} from "@/common/application/services/logger.service";
+import {LoggerService} from "@/common/infrastructure/service/logger.service";
 import {appConfig} from "@/common/infrastructure/config/app.config";
 import {storageConfig} from "@/common/infrastructure/config/storage.config";
-import {CommonFileStorage} from "@/common/application/services/common.file.storage";
 import {diskConfig} from "@/common/infrastructure/config/disk.config";
 import {FileStorageFactory} from "@/common/application/services/file-storage.factory";
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-
 
 @Global()
 @Module({
     imports: [
-        ConfigModule.forFeature(mailConfig),
         ConfigModule.forFeature(appConfig),
         ConfigModule.forFeature(storageConfig),
         ConfigModule.forFeature(diskConfig),
         MailerModule.forRootAsync({
-            imports:[ConfigModule.forFeature(mailConfig), ConfigModule.forFeature(appConfig)],
-            inject: [mailConfig.KEY,appConfig.KEY],
-            useFactory: (mail: ConfigType<typeof mailConfig>,app:ConfigType<typeof appConfig>) => ({
+            imports: [ConfigModule.forFeature(appConfig)],
+            inject: [appConfig.KEY],
+            useFactory: (app: ConfigType<typeof appConfig>) => ({
                 transport: {
-                    host: mail.host,
-                    port: mail.port,
+                    host: app.mail.host,
+                    port: app.mail.port,
                     ignoreTLS: true
                 },
                 defaults: {
-                    from: mail.from
+                    from: app.mail.from
                 },
                 template: {
                     dir: join(__dirname, '..'),
@@ -49,10 +45,12 @@ import {FileStorageFactory} from "@/common/application/services/file-storage.fac
                     options: {strict: true}
                 }
             })
-        })
+        }),
+
     ],
+
     providers: [
-        { provide: STR_HELPER, useClass: Str },
+        {provide: STR_HELPER, useClass: Str},
         {provide: TEMPLATE_SERVICE, useClass: TemplateService},
         HasherService,
         ConfigReader,
@@ -66,11 +64,12 @@ import {FileStorageFactory} from "@/common/application/services/file-storage.fac
             useClass: DomainExceptionFilter,
         },
         {
-            provide:ILoggerService,
+            provide: ILoggerService,
             useClass: LoggerService
-        }
+        },
+        {provide: CACHE_SERVICE, useClass: CacheService},
     ],
-    exports: [STR_HELPER, MailerModule, HasherService, TEMPLATE_SERVICE, ConfigReader, ILoggerService,FileStorageFactory],
+    exports: [STR_HELPER, MailerModule, HasherService, TEMPLATE_SERVICE, ConfigReader, ILoggerService, FileStorageFactory, CACHE_SERVICE],
 
 })
 export class CommonModule {

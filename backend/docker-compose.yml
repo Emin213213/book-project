@@ -33,5 +33,85 @@ services:
       - '1025:1025'
       - '8025:8025'
 
+  redis:
+    image: redis:8-alpine
+    container_name: book-shop-redis
+    restart: unless-stopped
+    # AOF: данные переживают перезапуск контейнера
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  traefik:
+    image: traefik:v3.6
+    container_name: book-shop-traefik
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      # Публикуем только сервисы с traefik.enable=true, а не всё подряд
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --api.dashboard=true
+      - --api.insecure=true
+      # Ручные маршруты (MailHog: http://mail.localhost) — см. configs.traefik-dynamic ниже
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - '80:80'
+      # Дашборд Traefik: http://localhost:8081
+      - '8081:8080'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    configs:
+      - source: traefik-dynamic
+        target: /etc/traefik/dynamic.yml
+
+  fake-twilio:
+    build:
+      context: ../fake-twilio
+    container_name: book-shop-fake-twilio
+    restart: unless-stopped
+    environment:
+      # Эти же значения пропиши в TWILIO_* в backend/.env, чтобы бэкенд прошёл Basic Auth фейка
+      FAKE_TWILIO_ACCOUNT_SID: ${FAKE_TWILIO_ACCOUNT_SID:-ACfake-account-sid}
+      FAKE_TWILIO_AUTH_TOKEN: ${FAKE_TWILIO_AUTH_TOKEN:-testAuthToken}
+      FAKE_TWILIO_PHONE_NUMBER: ${FAKE_TWILIO_PHONE_NUMBER:-+380671234567}
+    ports:
+      # Бэкенд, запущенный на хосте, ходит в Twilio API напрямую: http://localhost:3001
+      - '3001:3001'
+    labels:
+      - traefik.enable=true
+      # Телефон и API: http://twilio.localhost
+      - traefik.http.routers.fake-twilio.rule=Host(`twilio.localhost`)
+      - traefik.http.routers.fake-twilio.entrypoints=web
+      - traefik.http.services.fake-twilio.loadbalancer.server.port=3001
+
+configs:
+  # Конфиг встроен прямо в compose (а не bind mount ./файла), чтобы работало и из WSL без интеграции.
+  # MailHog может быть запущен из другого compose-проекта, поэтому идём на порт, опубликованный на хосте.
+  traefik-dynamic:
+    content: |
+      http:
+        routers:
+          mailhog:
+            rule: Host(`mail.localhost`)
+            entryPoints:
+              - web
+            service: mailhog
+        services:
+          mailhog:
+            loadBalancer:
+              servers:
+                - url: http://host.docker.internal:8025
+
 volumes:
   mysql_data:
+  redis_data:

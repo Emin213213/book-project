@@ -29,3 +29,6 @@ logs/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local fake Twilio service
+/fake-twilio/

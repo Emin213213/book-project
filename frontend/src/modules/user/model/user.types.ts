@@ -12,6 +12,17 @@ export interface LoginData {
   password: string;
 }
 
+export interface SendPhoneCodeData {
+  readonly phone: string;
+}
+
+/** Подтверждение входа по телефону кодом из SMS. */
+export interface VerifyPhoneCodeData {
+  readonly phone: string;
+  readonly code: string;
+  readonly rememberMe?: boolean;
+}
+
 export interface UnnothorizedTokenData {
   token: string | null;
 }
@@ -28,17 +39,24 @@ export interface RegisterData {
 
 export const ErrorCode = {
   USER_EMAIL_ALREADY_EXISTS: 'USER_EMAIL_ALREADY_EXISTS',
+  USER_NOT_FOUND: 'USER_NOT_FOUND',
+  INVALID_PHONE_NUMBER: 'INVALID_PHONE_NUMBER',
+  INVALID_PHONE_CODE: 'INVALID_PHONE_CODE',
+  PHONE_CODE_EXPIRED: 'PHONE_CODE_EXPIRED',
+  INVALID_FORMAT_EMAIL: 'INVALID_FORMAT_EMAIL',
+  INVALID_USER_NAME: 'INVALID_USER_NAME',
+  EMPTY_USER_UPDATE: 'EMPTY_USER_UPDATE',
+  SELF_UPDATE_FORBIDDEN: 'SELF_UPDATE_FORBIDDEN',
+  SUPER_ADMIN_UPDATE_FORBIDDEN: 'SUPER_ADMIN_UPDATE_FORBIDDEN',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
-/** Результат входа после преобразования профиля API. */
 export type AuthSession = {
   readonly accessToken: string;
   readonly user: User;
 };
 
-/** Ответ сервера на вход по email или OAuth. */
 export type AuthResponse = {
   readonly accessToken: string;
   readonly user: {

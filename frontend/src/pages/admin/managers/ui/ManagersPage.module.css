@@ -1,108 +1,523 @@
-.addForm {
-  padding: 24px;
+.addForm,
+.assignmentForm {
+  padding: 20px 24px;
 }
 
-.formGrid {
+/* --- Шапка сторінки --- */
+
+.page {
+  padding-top: 24px;
+}
+
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.pageTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.pageSubtitle {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.btnWithIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btnWithIcon :global(.material-icons-outlined) {
+  font-size: 1.15rem;
+}
+
+/* --- Картка списку --- */
+
+.listCard {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-white);
+}
+
+.listHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.listTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.listTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.listTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.listFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.filterDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* --- Пошук --- */
+
+.searchField {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 280px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  background: var(--bg-white);
+  font: inherit;
+  font-size: 0.9rem;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+/* Свой крестик очистки уже есть — прячем нативный у type="search". */
+.searchInput::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.searchInput::placeholder {
+  color: var(--text-muted);
+}
+
+.searchInput:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 15%);
+}
+
+.searchClear {
+  position: absolute;
+  right: 6px;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.searchClear:hover {
+  color: var(--text-primary);
+  background: var(--border);
+}
+
+.searchClear :global(.material-icons-outlined) {
+  font-size: 1rem;
+}
+
+/* --- Таблиця --- */
+
+.usersTable .nameCell {
+  font-weight: 600;
+}
+
+.usersTable .emailCell {
+  color: var(--text-secondary);
+}
+
+.usersTable .actionsCell {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actionsGroup {
+  justify-content: flex-end;
+}
+
+.btnDeleteRed {
+  color: #dc2626;
+}
+
+.btnDeleteRed:hover {
+  background: rgb(239 68 68 / 10%);
+}
+
+/* --- Модалки: форма та футер --- */
+
+.createForm {
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 
-.group { display: flex; flex-direction: column; }
-.label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
-.required { color: #EF4444; }
+.createGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.fieldHint {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.createForm > .fieldHint {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+/* Футер тянется на всю ширину модалки: компенсируем padding у .body в Modal. */
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 8px -24px -24px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.modalFooterSpread {
+  justify-content: space-between;
+}
+
+/* --- Модалка фільтрів --- */
+
+.filtersForm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.filterGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filterLegend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.subLabel {
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 7px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-primary);
+  background: var(--bg-white);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    background var(--transition),
+    color var(--transition);
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--text-secondary);
+}
+
+.chipActive {
+  border-color: var(--black);
+  color: var(--text-white);
+  background: var(--black);
+}
+
+.chipActive:hover:not(:disabled) {
+  border-color: #333;
+  background: #333;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: #f3f4f6;
+}
+
+.segment {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.segmentActive {
+  color: var(--text-primary);
+  background: var(--bg-white);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+}
+
+/* Фильтры без поддержки API выглядят как в макете, но не кликаются. */
+.chip:disabled,
+.segment:disabled,
+.filterGroup .input:disabled {
+  cursor: not-allowed;
+}
+
+.chip:disabled,
+.segment:disabled:not(.segmentActive) {
+  opacity: 0.6;
+}
+
+/* --- Статуси списку --- */
+
+.countBadge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: #f3f4f6;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.listStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 24px;
+  color: var(--text-secondary);
+}
+
+.listStatus p {
+  margin: 0;
+}
+
+.assignmentForm {
+  border-top: 1px solid var(--border);
+}
+
+.searchRow,
+.formGrid {
+  display: grid;
+  align-items: end;
+  gap: 12px;
+}
+
+.searchRow {
+  grid-template-columns: minmax(0, 28rem) auto;
+  justify-content: start;
+}
+
+.formGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  margin-bottom: 6px;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.input,
+.btnPrimary {
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
 
 .input {
   width: 100%;
-  padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-family: inherit;
-  font-size: 0.9rem;
   color: var(--text-primary);
   background: var(--bg-white);
-  outline: none;
-  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.input:focus {
-  border-color: #6366F1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+.input[readonly] {
+  color: var(--text-secondary);
 }
 
-.input::placeholder { color: var(--text-muted); }
+.btnPrimary {
+  border: 1px solid transparent;
+  color: var(--text-white);
+  background: var(--black);
+  font-weight: 600;
+  cursor: pointer;
+}
 
-.formActions {
+.btnPrimary:hover:not(:disabled) {
+  background: #333;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.roleStatus {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.editFields {
+  display: grid;
+  gap: 12px;
+}
+
+.modalMessage {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.modalError {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: #fef2f2;
+  color: #991b1b;
+  overflow-wrap: anywhere;
+}
+
+.modalActions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  margin-top: 20px;
+  gap: 12px;
+  margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
 }
 
-.btnPrimary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 24px;
-  background: var(--black);
+.btnCancel,
+.btnDanger {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnCancel {
+  border-color: var(--border);
+  background: var(--bg-white);
+  color: var(--text-primary);
+}
+
+.btnCancel:hover:not(:disabled) {
+  border-color: var(--text-secondary);
+}
+
+.btnDanger {
+  background: #b91c1c;
   color: var(--text-white);
-  border: none;
-  border-radius: var(--radius-sm);
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition);
 }
 
-.btnPrimary:hover { background: #333; }
-.btnPrimary .material-icons-outlined { font-size: 1.1rem; }
-
-.btnGhost {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 24px;
-  background: transparent;
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition);
+.btnDanger:hover:not(:disabled) {
+  background: #991b1b;
 }
 
-.btnGhost:hover { border-color: #999; color: var(--text-primary); }
-
-.roleBadge {
-  display: inline-flex;
-  padding: 4px 10px;
-  background: #F3F4F6;
-  border-radius: 20px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+.btnCancel:disabled,
+.btnDanger:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
-.roleSenior {
-  background: rgba(99, 102, 241, 0.1);
-  color: #6366F1;
-}
+@media (max-width: 640px) {
+  .listTools,
+  .searchField {
+    width: 100%;
+  }
 
-.modalGroup { margin-bottom: 16px; }
-
-.modalActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-}
-
-@media (max-width: 900px) {
-  .formGrid { grid-template-columns: 1fr; }
+  .searchRow,
+  .formGrid,
+  .createGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

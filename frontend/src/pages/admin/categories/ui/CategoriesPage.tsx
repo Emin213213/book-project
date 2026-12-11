@@ -1,20 +1,34 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { useCategoriesStore } from '@/modules/category';
-import type { Category } from '@/modules/category';
-import AdminHeader from '@/shared/ui/admin-header/AdminHeader.tsx';
-import AdminCard from '@/shared/ui/admin-card/AdminCard.tsx';
-import { CategoryTree } from '@/modules/category';
-import Modal from '@/shared/ui/Modal.tsx';
-import Icon from '@/shared/ui/Icon.tsx';
-import styles from './CategoriesPage.module.css';
+import { useEffect, useState, type FormEvent } from "react";
+
+import { ACCESS_PERMISSION, useAccess } from "@/modules/access";
+import { useCategoriesStore } from "@/modules/category";
+import type { Category } from "@/modules/category";
+import { CategoryTree } from "@/modules/category";
+import AdminCard from "@/shared/ui/admin-card/AdminCard.tsx";
+import AdminHeader from "@/shared/ui/admin-header/AdminHeader.tsx";
+import Icon from "@/shared/ui/Icon.tsx";
+import Modal from "@/shared/ui/Modal.tsx";
+
+import styles from "./CategoriesPage.module.css";
 
 export default function CategoriesPage() {
-  const { categories, fetchCategories, addCategory, editCategory, removeCategory, reorderCategories } = useCategoriesStore();
-  const [name, setName] = useState('');
-  const [slug, setSlug] = useState('');
+  const { canAccess } = useAccess();
+
+  const {
+    categories,
+    fetchCategories,
+    addCategory,
+    editCategory,
+    removeCategory,
+    reorderCategories,
+  } = useCategoriesStore();
+
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+
   const [editing, setEditing] = useState<Category | null>(null);
-  const [editName, setEditName] = useState('');
-  const [editSlug, setEditSlug] = useState('');
+  const [editName, setEditName] = useState("");
+  const [editSlug, setEditSlug] = useState("");
 
   useEffect(() => {
     fetchCategories();
@@ -23,10 +37,15 @@ export default function CategoriesPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const autoSlug = slug.trim() || name.trim().toLowerCase().replace(/[^a-z0-9]+/gi, '-');
+    const autoSlug =
+      slug.trim() ||
+      name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gi, "-");
     await addCategory({ name: name.trim(), slug: autoSlug });
-    setName('');
-    setSlug('');
+    setName("");
+    setSlug("");
     fetchCategories();
   };
 
@@ -39,7 +58,10 @@ export default function CategoriesPage() {
   const handleSaveEdit = async (e: FormEvent) => {
     e.preventDefault();
     if (!editing || !editName.trim()) return;
-    await editCategory(editing.id, { name: editName.trim(), slug: editSlug.trim() });
+    await editCategory(editing.id, {
+      name: editName.trim(),
+      slug: editSlug.trim(),
+    });
     setEditing(null);
     fetchCategories();
   };
@@ -49,7 +71,9 @@ export default function CategoriesPage() {
     fetchCategories();
   };
 
-  const handleReorder = async (updates: { id: number; parentId: number | null; order: number }[]) => {
+  const handleReorder = async (
+    updates: { id: number; parentId: number | null; order: number }[],
+  ) => {
     await reorderCategories(updates);
     fetchCategories();
   };
@@ -58,39 +82,43 @@ export default function CategoriesPage() {
     <>
       <AdminHeader title="Категории" />
 
-      <AdminCard title="Добавить категорию" icon="add_circle_outline">
-        <form className={styles.inlineForm} onSubmit={handleSubmit}>
-          <div className={styles.inlineGroup}>
-            <label className={styles.label}>Название</label>
-            <input
-              className={styles.input}
-              type="text"
-              placeholder="Название категории..."
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
-          <div className={styles.inlineGroup}>
-            <label className={styles.label}>Slug</label>
-            <input
-              className={styles.input}
-              type="text"
-              placeholder="action-adventure"
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-            />
-          </div>
-          <button type="submit" className={styles.inlineBtn}>
-            <Icon name="add" />
-            Добавить
-          </button>
-        </form>
-      </AdminCard>
+      {canAccess(ACCESS_PERMISSION.CREATE_CATEGORIES) && (
+        <AdminCard title="Добавить категорию" icon="add_circle_outline">
+          <form className={styles.inlineForm} onSubmit={handleSubmit}>
+            <div className={styles.inlineGroup}>
+              <label className={styles.label}>Название</label>
+              <input
+                className={styles.input}
+                type="text"
+                placeholder="Название категории..."
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
+            <div className={styles.inlineGroup}>
+              <label className={styles.label}>Slug</label>
+              <input
+                className={styles.input}
+                type="text"
+                placeholder="action-adventure"
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+              />
+            </div>
+            <button type="submit" className={styles.inlineBtn}>
+              <Icon name="add" />
+              Добавить
+            </button>
+          </form>
+        </AdminCard>
+      )}
 
       <AdminCard title="Все категории" icon="list">
         <CategoryTree
           categories={categories}
+          canEdit={canAccess(ACCESS_PERMISSION.UPDATE_CATEGORIES)}
+          canDelete={canAccess(ACCESS_PERMISSION.DELETE_CATEGORIES)}
           onReorder={handleReorder}
           onEdit={openEdit}
           onDelete={handleDelete}
@@ -99,11 +127,14 @@ export default function CategoriesPage() {
 
       <div className={styles.hint}>
         <Icon name="info" />
-        Перетащите категорию для сортировки. Сдвиньте вправо для вложения в категорию выше.
+        Перетащите категорию для сортировки. Сдвиньте вправо для вложения в
+        категорию выше.
       </div>
 
       <Modal
-        isOpen={editing !== null}
+        isOpen={
+          editing !== null && canAccess(ACCESS_PERMISSION.UPDATE_CATEGORIES)
+        }
         onClose={() => setEditing(null)}
         title="Редактировать категорию"
       >
@@ -129,7 +160,11 @@ export default function CategoriesPage() {
             />
           </div>
           <div className={styles.modalActions}>
-            <button type="button" className={styles.btnGhost} onClick={() => setEditing(null)}>
+            <button
+              type="button"
+              className={styles.btnGhost}
+              onClick={() => setEditing(null)}
+            >
               Отменить
             </button>
             <button type="submit" className={styles.inlineBtn}>

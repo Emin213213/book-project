@@ -1,9 +1,9 @@
 import dataSource from '../../../../data-source';
-import {seedAuthors} from '@/book/infrastructure/seeds/authors.seed';
-import {seedBooks} from '@/book/infrastructure/seeds/books.seed';
-import {seedCategories} from '@/book/infrastructure/seeds/categories.seed';
-import {withSeedDataSource} from '@/book/infrastructure/seeds/seed.helpers';
-import {PermissionSeeder} from "@/user/infrastructure/seed/permission.seed";
+import {seedAuthors} from '@/product/infrastructure/seeds/authors.seed';
+import {seedBooks} from '@/product/infrastructure/seeds/books.seed';
+import {seedCategories} from '@/product/infrastructure/seeds/categories.seed';
+import {withSeedDataSource} from '@/product/infrastructure/seeds/seed.helpers';
+import {PermissionSeeder} from "@/auth/infrastructure/seed/permission.seed";
 
 void withSeedDataSource(dataSource, async (db) => {
     await seedCategories(db);

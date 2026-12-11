@@ -10,7 +10,7 @@ interface OrdersState {
   fetchOrderById: (id: number) => Promise<void>;
   createOrder: (data: OrderFormData) => Promise<Order>;
   updateStatus: (id: number, status: OrderStatus) => Promise<void>;
-  assignManager: (orderId: number, managerId: number | null) => Promise<void>;
+  assignManager: (orderId: number, managerId: string | null) => Promise<void>;
   updateItems: (orderId: number, items: OrderItem[]) => Promise<void>;
 }
 

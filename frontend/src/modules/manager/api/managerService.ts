@@ -1,30 +1,27 @@
+import { getAdminUsers } from '@/modules/user/api/adminUserService';
+import type { AdminUser } from '@/modules/user/api/adminUserService';
+
 import type { Manager } from '../model/manager.types';
-import initialManagers from './managers.json';
 
-let managers: Manager[] = [...initialManagers] as Manager[];
-let nextId = Math.max(...managers.map(m => m.id)) + 1;
-
-export async function getManagers(): Promise<Manager[]> {
-  return [...managers];
+function toManager(user: AdminUser): Manager {
+  const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+  return { id: user.id, name: name || user.email };
 }
 
-export async function getManagerById(id: number): Promise<Manager | undefined> {
-  return managers.find(m => m.id === id);
-}
 
-export async function createManager(data: Omit<Manager, 'id'>): Promise<Manager> {
-  const manager: Manager = { ...data, id: nextId++ };
-  managers.push(manager);
-  return manager;
-}
+export async function getManagers(signal?: AbortSignal): Promise<readonly Manager[]> {
+  const firstPage = await getAdminUsers(1, signal, 'manager');
+  const managers = firstPage.data.map(toManager);
 
-export async function updateManager(id: number, data: Partial<Omit<Manager, 'id'>>): Promise<Manager> {
-  const idx = managers.findIndex(m => m.id === id);
-  if (idx === -1) throw new Error('Manager not found');
-  managers[idx] = { ...managers[idx], ...data };
-  return managers[idx];
-}
+  const remainingPages = Array.from(
+    { length: Math.max(0, firstPage.meta.last_page - 1) },
+    (_, index) => index + 2,
+  );
 
-export async function deleteManager(id: number): Promise<void> {
-  managers = managers.filter(m => m.id !== id);
+  for (const page of remainingPages) {
+    const response = await getAdminUsers(page, signal, 'manager');
+    managers.push(...response.data.map(toManager));
+  }
+
+  return managers;
 }

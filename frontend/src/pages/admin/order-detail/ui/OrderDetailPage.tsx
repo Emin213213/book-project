@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useOrdersStore } from '@/modules/order';
 import { useBooksQuery } from '@/modules/book';
-import { useManagersStore } from '@/modules/manager';
+import { useManagersQuery } from '@/modules/manager';
 import { useReplaceRequestsStore } from '@/modules/replace-request';
 import type { OrderItem, OrderStatus } from '@/modules/order';
 import type { ReplaceRequest } from '@/modules/replace-request';
@@ -52,7 +52,8 @@ export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { currentOrder: order, loading, fetchOrderById, updateStatus, updateItems, assignManager } = useOrdersStore();
   const books = useBooksQuery({ limit: 100 }).books;
-  const { managers, fetchManagers } = useManagersStore();
+  const managersQuery = useManagersQuery();
+  const managers = managersQuery.data ?? [];
   const { createRequest, fetchByOrderId } = useReplaceRequestsStore();
 
   const [editingItems, setEditingItems] = useState(false);
@@ -66,8 +67,7 @@ export default function OrderDetailPage() {
 
   useEffect(() => {
     if (id) fetchOrderById(Number(id));
-    fetchManagers();
-  }, [id, fetchOrderById, fetchManagers]);
+  }, [id, fetchOrderById]);
 
   useEffect(() => {
     if (order) {
@@ -87,7 +87,7 @@ export default function OrderDetailPage() {
   };
 
   const handleManagerChange = async (v: string | number) => {
-    await assignManager(order.id, v === '' ? null : Number(v));
+    await assignManager(order.id, v === '' ? null : String(v));
     fetchOrderById(order.id);
   };
 
@@ -186,7 +186,18 @@ export default function OrderDetailPage() {
             <div>
               <div className={styles.controlLabel}>Менеджер</div>
               <div style={{ maxWidth: 220 }}>
-                <CustomSelect options={managerOptions} value={order.managerId ?? ''} onChange={handleManagerChange} placeholder="Призначити..." size="compact" />
+                {managersQuery.isError && (
+                  <p role="alert">Не вдалося завантажити список менеджерів.</p>
+                )}
+                {managersQuery.isSuccess && (
+                  <CustomSelect
+                    options={managerOptions}
+                    value={order.managerId ?? ''}
+                    onChange={handleManagerChange}
+                    placeholder="Призначити..."
+                    size="compact"
+                  />
+                )}
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { User, LoginData, RegisterData } from './user.types';
+import type { AuthSession, User, LoginData, RegisterData } from './user.types';
 import * as userService from '../api/userService.ts';
 
 interface UserState {
@@ -9,6 +9,7 @@ interface UserState {
   accessToken: string | undefined;
   authSessionId: string | undefined;
   error: string | null;
+  setSession: (session: AuthSession) => void;
   login: (data: LoginData) => Promise<boolean>;
   register: (data: RegisterData) => Promise<boolean>;
   loginGoogle: (code: string) => Promise<boolean>;
@@ -29,16 +30,19 @@ export const useUserStore = create<UserState>()(
       authSessionId: undefined,
       error: null,
 
+      setSession: (session: AuthSession) =>
+        set({
+          user: session.user,
+          accessToken: session.accessToken,
+          authSessionId: crypto.randomUUID(),
+          isAuth: true,
+          error: null,
+        }),
+
       login: async (data: LoginData) => {
         const session = await userService.login(data);
         if (session) {
-          set({
-            user: session.user,
-            accessToken: session.accessToken,
-            authSessionId: crypto.randomUUID(),
-            isAuth: true,
-            error: null,
-          });
+          get().setSession(session);
           return true;
         }
         set({ error: 'Неверный email или пароль' });
@@ -48,13 +52,7 @@ export const useUserStore = create<UserState>()(
       loginGoogle: async (code: string) => {
         const session = await userService.loginWithGoogle(code);
         if (session) {
-          set({
-            user: session.user,
-            accessToken: session.accessToken,
-            authSessionId: crypto.randomUUID(),
-            isAuth: true,
-            error: null,
-          });
+          get().setSession(session);
           return true;
         }
         set({ error: 'Ошибка авторизации через Google' });
