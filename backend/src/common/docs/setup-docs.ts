@@ -13,7 +13,7 @@ const REDOC_BUNDLE = require.resolve('redoc/bundles/redoc.standalone.js')
 function topnav(active: string, base: string): string {
     const link = (href: string, label: string) =>
         `<a href="${href}"${active === href ? ' style="background:#1d4ed8;color:#fff"' : ''}>${label}</a>`
-    return `<div class="topnav"><span class="brand">📘 Blog API</span><span class="badge">v1.0.0</span>
+    return `<div class="topnav"><span class="brand">📘 Book Shop API</span><span class="badge">v1.0.0</span>
     <span style="flex:1"></span>${link(`${base}/docs`, 'Reference')}${link(`${base}/redoc`, 'Redoc')}${link(`${base}/swagger`, 'Swagger')}
     <a href="${base}/openapi.json">openapi.json</a></div>`
 }
@@ -25,7 +25,7 @@ const NAV_CSS = `body{margin:0;font-family:ui-sans-serif,system-ui,sans-serif}
 
 function elementsPage(base: string): string {
     return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Blog API — Reference</title><link rel="stylesheet" href="${base}/docs/elements/styles.min.css"/>
+<title>Book Shop API — Reference</title><link rel="stylesheet" href="${base}/docs/elements/styles.min.css"/>
 <style>${NAV_CSS} html,body{height:100%} elements-api{display:block;height:calc(100vh - 45px)}</style></head>
 <body>${topnav(`${base}/docs`, base)}
 <elements-api apiDescriptionUrl="${base}/openapi.json" router="hash" layout="sidebar" hideSchemas="true"></elements-api>
@@ -34,7 +34,7 @@ function elementsPage(base: string): string {
 
 function redocPage(base: string): string {
     return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Blog API — Redoc</title><style>${NAV_CSS}</style></head>
+<title>Book Shop API — Redoc</title><style>${NAV_CSS}</style></head>
 <body>${topnav(`${base}/redoc`, base)}<div id="redoc"></div>
 <script src="${base}/redoc/redoc.standalone.js"></script>
 <script>Redoc.init('${base}/openapi.json', { expandResponses: '200,201' }, document.getElementById('redoc'));</script>
@@ -46,27 +46,24 @@ export function setupDocs(app: INestApplication, basePath = ''): OpenAPIObject {
     const base = basePath ? '/' + basePath.replace(/^\/+|\/+$/g, '') : ''
 
     const config = new DocumentBuilder()
-        .setTitle('Blog API')
+        .setTitle('Book Shop API')
         .setVersion('1.0.0')
         .addServer('api/v1')
         .setDescription(
             [
-                'REST API for a blog: authentication, role-based access, categories, and posts.',
+                'REST API for a book shop: authentication, users, roles and the book catalog.',
                 '',
-                '**Base path:** all endpoints are served under `/api`.',
+                '**Base path:** all endpoints are served under `/api/v1`.',
                 '',
-                '**Authentication:** obtain a JWT via `POST /api/auth/register` or `POST /api/auth/login`,',
-                'then send it as `Authorization: Bearer <token>`. Endpoints marked with a lock require it;',
-                'some public endpoints (e.g. listing posts) use the token, when present, to widen visibility.',
+                '**Authentication:** obtain an `accessToken` via `POST /api/v1/auth/login`, SMS or OAuth sign-in,',
+                'then send it as `Authorization: Bearer <token>`. The token is opaque, not a JWT.',
                 '',
-                '**Roles:** `USER` (default) and `ADMIN`. Category writes are admin-only;',
-                'post writes are restricted to the author or an admin.',
+                '**Access:** admin endpoints check role permissions, such as `books.view` or `users.update`.',
                 '',
-                '**Errors:** every non-2xx response uses a single envelope —',
-                '`{ "error": { "code": string, "message": string, "details": object[] | null } }`.',
-                'Branch on the stable `code`, not the human-readable `message`.',
+                '**Domain errors:** `{ "statusCode": number, "errorCode": string, "message": string }`.',
+                'Branch on the stable `errorCode`, not the human-readable `message`.',
                 '',
-                '**Rate limiting:** auth endpoints allow 100 requests per 15-minute window per client.',
+                '**Validation errors (422):** `{ "message": string, "errors": { "<field>": string[] } }`.',
             ].join('\n'),
         )
         .addBearerAuth()
@@ -80,7 +77,7 @@ export function setupDocs(app: INestApplication, basePath = ''): OpenAPIObject {
 
     // Swagger UI at {base}/swagger.
     SwaggerModule.setup(`${base}/swagger`, app, document, {
-        customSiteTitle: 'Blog API — Swagger UI',
+        customSiteTitle: 'Book Shop API — Swagger UI',
         swaggerOptions: {defaultModelsExpandDepth: -1},
     })
 

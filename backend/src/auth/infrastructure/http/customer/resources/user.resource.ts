@@ -1,13 +1,25 @@
 import {User} from '../../../../domain/entities/user.entity';
 import {Session} from "@/auth/domain/entities/session.entity";
 import {TokenHasher} from "@/auth/application/services/token.hasher";
+import {ApiProperty} from "@nestjs/swagger";
 
 export class UserResource {
+    @ApiProperty({format: 'uuid', example: '11111111-1111-4111-8111-111111111111'})
     id: string;
+
+    @ApiProperty({type: String, nullable: true, example: 'Taras'})
     firstName: string | null;
+
+    @ApiProperty({type: String, nullable: true, example: 'Shevchenko'})
     lastName: string | null;
+
+    @ApiProperty({format: 'email', example: 'reader@example.com'})
     email: string;
+
+    @ApiProperty()
     createdAt: Date;
+
+    @ApiProperty()
     updatedAt: Date;
 
     static make(user: User): UserResource {

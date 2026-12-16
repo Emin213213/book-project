@@ -7,14 +7,14 @@ import {ApiProperty} from "@nestjs/swagger";
 export class CreateUserDto {
 
     @IsString()
-    @ApiProperty()
+    @ApiProperty({example: 'Taras'})
     @IsNotEmpty({
         message: 'Имя должно быть строкой'
     })
     firstName: string;
 
     @IsString()
-    @ApiProperty()
+    @ApiProperty({example: 'Shevchenko'})
     @IsNotEmpty({
         message: 'Фамилия должна быть строкой'
     })
@@ -25,13 +25,13 @@ export class CreateUserDto {
     @IsNotEmpty({
         message: 'Введите корректный email'
     })
-    @ApiProperty()
+    @ApiProperty({type: String, format: 'email', example: 'reader@example.com'})
     @Transform(({value}) => new Email(value))
     email: Email;
 
 
     @MinLength(6)
-    @ApiProperty()
+    @ApiProperty({minLength: 6, example: 'secret123'})
     @IsNotEmpty({
         message: 'Пароль должен содержать не менее 6 символов'
     })
