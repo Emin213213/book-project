@@ -1,19 +1,17 @@
 import {Inject, Injectable} from "@nestjs/common";
 import {LoginByMailDto} from "@/auth/application/input/login-by-mail.dto";
 import {IUserRepository, USER_REPOSITORY} from "@/auth/domain/repositories/user.repository.interface";
-import {UserNotFoundException} from "@/auth/domain/exceptions/user-not-found.exception";
-import bcrypt from 'bcrypt'
+import bcrypt from "bcrypt"
 import {UserInvalidCredential} from "@/auth/domain/exceptions/user-invalid-credential";
 import type {User} from "@/auth/domain/entities/user.entity";
 import {SessionIssuer} from "@/auth/application/services/session/session-issuer.service";
-import type { RequestContext } from "@/auth/application/input/request-context";
+import type {RequestContext} from "@/auth/application/input/request-context";
 
 @Injectable()
 export class LoginByMailAction {
     constructor(
         @Inject(USER_REPOSITORY) private readonly userRepository: IUserRepository,
-        @Inject() private  readonly  sessionIssuer:SessionIssuer
-
+        @Inject() private readonly sessionIssuer: SessionIssuer
     ) {}
 
     public async handle(
@@ -23,11 +21,7 @@ export class LoginByMailAction {
 
         const user = await this.userRepository.findByEmail(context.email)
 
-        if (!user) {
-            throw new UserNotFoundException()
-        }
-
-        if (user.password == null) {
+        if (!user || user.password == null) {
             throw new UserInvalidCredential();
         }
 
@@ -39,7 +33,7 @@ export class LoginByMailAction {
 
         user.registerSuccessfulLogin(requestContext.ip)
 
-        const issuedToken = await this.sessionIssuer.issue(user, requestContext,context.rememberMe);
+        const issuedToken = await this.sessionIssuer.issue(user, requestContext, context.rememberMe);
 
         await this.userRepository.save(user)
         return {
