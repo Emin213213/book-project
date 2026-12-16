@@ -46,7 +46,7 @@ export class AuthGuard implements CanActivate {
 
         request.auth = new AuthContext(
             user,
-            session.id.toString(),
+            session.id,
             permissions,
         );
 

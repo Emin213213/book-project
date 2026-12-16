@@ -13,7 +13,10 @@ interface UserState {
   login: (data: LoginData) => Promise<boolean>;
   register: (data: RegisterData) => Promise<boolean>;
   loginGoogle: (code: string) => Promise<boolean>;
-  logout: () => void;
+  /** Отзывает сессию на сервере и очищает локальное состояние. */
+  logout: () => Promise<void>;
+  /** Только локальная очистка: для случаев, когда сервер уже отверг сессию (401). */
+  clearSession: () => void;
   updateProfile: (
     data: Partial<Pick<User, 'name' | 'email' | 'phone' | 'avatar'>>,
   ) => Promise<void>;
@@ -70,7 +73,15 @@ export const useUserStore = create<UserState>()(
         }
       },
 
-      logout: () =>
+      logout: async () => {
+        try {
+          await userService.logout();
+        } finally {
+          get().clearSession();
+        }
+      },
+
+      clearSession: () =>
         set({
           user: null,
           accessToken: undefined,

@@ -10,7 +10,7 @@ import { queryClient } from './app/providers/queryClient';
 const disconnectApiClient = configureApiClient(
   () => useUserStore.getState().accessToken,
   () => {
-    useUserStore.getState().logout();
+    useUserStore.getState().clearSession();
     queryClient.clear();
   },
 );

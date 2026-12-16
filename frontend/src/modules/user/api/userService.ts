@@ -5,6 +5,8 @@ import type {
   SendPhoneCodeData,
   VerifyPhoneCodeData,
 } from '../model/user.types';
+import { HttpStatusCode, isAxiosError } from 'axios';
+
 import { API_CLIENT } from '@/shared/api/apiClient';
 
 interface UserRecord {
@@ -28,6 +30,24 @@ function toUser(record: UserRecord): User {
     avatar: record.avatar,
     createdAt: record.createdAt,
   };
+}
+
+/**
+ * Отзывает текущую сессию на сервере.
+ *
+ * 401 считаем успехом: сессия уже истекла или отозвана, то есть цель выхода достигнута.
+ *
+ * @throws {Error} при сетевой ошибке или ответе сервера, отличном от 401
+ */
+export async function logout(): Promise<void> {
+  try {
+    await API_CLIENT.post('/auth/logout');
+  } catch (error: unknown) {
+    if (isAxiosError(error) && error.response?.status === HttpStatusCode.Unauthorized) {
+      return;
+    }
+    throw error;
+  }
 }
 
 export async function unnathorizedToken(input: UnnothorizedTokenData): Promise<void> {

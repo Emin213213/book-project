@@ -33,6 +33,7 @@ import { UpdateRoleAction } from "@/auth/application/actions/admin/role/update-r
 import { ConfirmOauthAction } from "@/auth/application/actions/auth/confirm-oauth.action";
 import { ForgotPasswordAction } from "@/auth/application/actions/auth/forgot-password.action";
 import { LoginByMailAction } from "@/auth/application/actions/auth/login-by-mail.action";
+import { LogoutUserAction } from "@/auth/application/actions/auth/logout-user.action";
 import { ResetPasswordAction } from "@/auth/application/actions/auth/reset-password.action";
 import { UnnauthorizedResetAction } from "@/auth/application/actions/auth/unnauthorized-reset.action";
 import { VerifycationEmailAction } from "@/auth/application/actions/auth/verifycation-email.action";
@@ -89,6 +90,7 @@ import { TwilioService } from "@/auth/infrastructure/service/twilio.service";
     UpdateUserAction,
     DeleteUserAction,
     LoginByMailAction,
+    LogoutUserAction,
     ForgotPasswordAction,
     FrontendLinkBuilder,
     ResetPasswordAction,

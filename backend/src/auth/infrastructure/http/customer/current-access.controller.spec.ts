@@ -12,17 +12,19 @@ const USER = new AuthUser(
   new Email("reader@example.com"),
 );
 
+const SESSION_ID = Uuid.fromString("22222222-2222-4222-8222-222222222222");
+
 describe("CurrentAccessController", () => {
   it("returns the permissions already calculated by AuthGuard", () => {
     const permissions = new Set(["roles.view", "permissions.view"]);
-    const auth = new AuthContext(USER, undefined, permissions);
+    const auth = new AuthContext(USER, SESSION_ID, permissions);
     const result = new CurrentAccessController().getPermissions({ auth });
     expect(result.permissions).toEqual(["roles.view", "permissions.view"]);
     expect(permissions.size).toBe(2);
   });
 
   it("returns an empty list when no permissions are assigned", () => {
-    const auth = new AuthContext(USER);
+    const auth = new AuthContext(USER, SESSION_ID);
     expect(new CurrentAccessController().getPermissions({ auth })).toEqual({
       permissions: [],
     });

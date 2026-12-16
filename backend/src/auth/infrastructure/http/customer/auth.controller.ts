@@ -4,11 +4,13 @@ import {
     Get,
     Headers,
     HttpCode,
+    HttpStatus,
     Inject,
     Ip,
     Param,
     ParseEnumPipe,
     Post,
+    UseGuards,
 } from "@nestjs/common";
 import {LoginByMailDto} from "@/auth/application/input/login-by-mail.dto";
 import {LoginByMailAction} from "@/auth/application/actions/auth/login-by-mail.action";
@@ -25,12 +27,14 @@ import {UnnauthorizedResetAction} from "@/auth/application/actions/auth/unnautho
 import {AuthResource} from "@/auth/infrastructure/http/customer/resources/auth.resouce";
 import {
     ApiBadRequestResponse,
+    ApiBearerAuth,
     ApiCreatedResponse,
     ApiNoContentResponse,
     ApiOkResponse,
     ApiOperation,
     ApiParam,
     ApiTags,
+    ApiUnauthorizedResponse,
     ApiUnprocessableEntityResponse,
 } from "@nestjs/swagger";
 import {CreateUserDto} from "@/auth/application/input/create-user.dto";
@@ -43,6 +47,10 @@ import {DomainErrorResource} from "@/common/infrastructure/http/resources/domain
 import {ValidationErrorResource} from "@/common/infrastructure/http/resources/validation-error.resource";
 import {ForgotPasswordDto} from "@/auth/application/input/forgot-password.dto";
 import {ForgotPasswordAction} from "@/auth/application/actions/auth/forgot-password.action";
+import {LogoutUserAction} from "@/auth/application/actions/auth/logout-user.action";
+import {AuthGuard} from "@/auth/infrastructure/http/guards/auth.guard";
+import {CurrentUser} from "@/common/infrastructure/decorators/current-user.decorator";
+import type {AuthContext} from "@/common/application/auth/auth-context";
 
 
 @ApiTags('Auth')
@@ -59,6 +67,7 @@ export class AuthController {
         @Inject() private readonly createUserAction: CreateUserAction,
         @Inject() private readonly verifyPhoneCodeAction: VerifyPhoneCodeAction,
         @Inject() private readonly forgotPasswordAction: ForgotPasswordAction,
+        @Inject() private readonly logoutUserAction: LogoutUserAction,
     ) {
     }
 
@@ -264,6 +273,39 @@ export class AuthController {
 
         return AuthResource.make(result.user, result);
     }
+
+    @Post('/logout')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @UseGuards(AuthGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        operationId: 'auth.logout',
+        summary: 'Sign out of the current session',
+        description: `<small>
+
+<!-- theme: info -->
+> ## Description
+>
+> Revokes the session that the access token belongs to.
+> After that both the access token and the refresh token of this session stop working.
+> Other sessions of the user (other devices) stay active.
+
+<!-- theme: warning -->
+> ## Errors
+>
+> | Status | Reason |
+> |---|---|
+> | 401 | The \`Authorization\` header is missing, or the session is already revoked or expired |
+
+</small>`,
+    })
+    @ApiNoContentResponse({description: 'The session was revoked.'})
+    @ApiUnauthorizedResponse({description: 'The access token is missing, invalid or expired.'})
+    public async logout(@CurrentUser() auth: AuthContext): Promise<void> {
+        await this.logoutUserAction.handle(auth);
+    }
+
+
 
     @Post('/reset-password')
     @ApiOperation({

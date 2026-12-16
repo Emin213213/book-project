@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useFavoritesStore } from '@/modules/favorite';
 import { useCartStore } from '@/modules/cart';
 import { useUserStore } from '@/modules/user';
@@ -12,6 +13,7 @@ export default function PublicLayout() {
   const cartCount = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
   const { user, isAuth, logout } = useUserStore();
   const [menuOpen, setMenuOpen] = useState(false);
+  const queryClient = useQueryClient();
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,6 +24,15 @@ export default function PublicLayout() {
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [menuOpen]);
+
+  const handleLogout = async (): Promise<void> => {
+    setMenuOpen(false);
+    try {
+      await logout();
+    } finally {
+      queryClient.clear();
+    }
+  };
 
   const initials = user?.name?.split(' ')
       .map(w => w[0])
@@ -95,7 +106,7 @@ export default function PublicLayout() {
                     Мои заказы
                   </button>
                   <div className={styles.dropdownDivider} />
-                  <button className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`} onClick={() => { setMenuOpen(false); logout(); }}>
+                  <button className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`} onClick={() => { void handleLogout(); }}>
                     <span className="material-icons-outlined">logout</span>
                     Выйти
                   </button>
