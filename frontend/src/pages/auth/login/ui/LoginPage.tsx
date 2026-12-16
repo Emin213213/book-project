@@ -15,6 +15,7 @@ export default function LoginPage() {
     const [method, setMethod] = useState<AuthMethod>('email');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const phoneLogin = usePhoneLogin(() => {
         navigate(getAuthRedirect(location.search), { replace: true });
     });
@@ -112,14 +113,25 @@ export default function LoginPage() {
                         </div>
                         <div className={styles.group}>
                             <label className={styles.label}>Пароль</label>
-                            <input
-                                className={styles.input}
-                                type="password"
-                                placeholder="Введите пароль..."
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                            />
+                            <div className={styles.passwordField}>
+                                <input
+                                    className={styles.input}
+                                    type={isPasswordVisible ? 'text' : 'password'}
+                                    placeholder="Введите пароль..."
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    className={styles.passwordToggle}
+                                    onClick={() => setIsPasswordVisible((visible) => !visible)}
+                                    aria-label={isPasswordVisible ? 'Скрыть пароль' : 'Показать пароль'}
+                                    title={isPasswordVisible ? 'Скрыть пароль' : 'Показать пароль'}
+                                >
+                                    <Icon name={isPasswordVisible ? 'visibility_off' : 'visibility'}/>
+                                </button>
+                            </div>
                         </div>
                         <button className={styles.submitBtn} type="submit">Войти</button>
                     </form>
