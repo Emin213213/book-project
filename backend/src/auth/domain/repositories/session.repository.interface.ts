@@ -4,11 +4,7 @@ import {Uuid} from "@/common/domain/value-objects/uuid.vo";
 export const SESSION_REPOSITORY = Symbol('SESSION_REPOSITORY');
 
 export interface ISessionRepository {
-  /**
-   * Выполняет операцию с блокировкой сессии по текущему или предыдущему refresh-хешу.
-   * Все изменения внутри operation должны использовать переданный репозиторий.
-   * Возвращённый результат фиксирует транзакцию, исключение откатывает её.
-   */
+
   withLockedRefreshSession<T>(
     hash: string,
     operation: (session: Session | undefined, repository: ISessionRepository) => Promise<T>,
