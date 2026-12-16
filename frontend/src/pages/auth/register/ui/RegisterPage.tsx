@@ -45,6 +45,7 @@ export default function RegisterPage() {
     const [shown, setShown] = useState(false);
 
     const [localError, setLocalError] = useState('');
+    const [isRegistered, setIsRegistered] = useState(false);
 
 
     const parserErrorCode = (error: string): void => {
@@ -58,6 +59,9 @@ export default function RegisterPage() {
 
     const handleEmailSubmit = async (e: FormEvent) => {
         e.preventDefault();
+        setLocalError('');
+        setErrors({message: '', errors: {}});
+
         if (password !== confirm) {
             setLocalError('Пароли не совпадают');
             return;
@@ -71,15 +75,12 @@ export default function RegisterPage() {
         }
 
         try {
-            const res = await API_CLIENT.post<ValidationErrorResponse & { errorCode: string; statusCode: number }>('/users', user, {
+            const res = await API_CLIENT.post<ValidationErrorResponse & { errorCode: string; statusCode: number }>('/auth/register', user, {
                 validateStatus: (status) => status >= 200 && status < 500,
             });
 
             if (res.status >= 200 && res.status < 300) {
-
-                const data = res.data
-
-                console.log(data)
+                setIsRegistered(true);
             } else if (res.status === 422) {
                 const data = res.data
                 setErrors(data)
@@ -162,7 +163,16 @@ export default function RegisterPage() {
                     </button>
                 </div>
 
-                {method === 'email' ? (
+                {method === 'email' && isRegistered && (
+                    <div className={styles.form} role="status">
+                        <p className={styles.subtitle}>
+                            Аккаунт создан. Мы отправили письмо на {email}: перейдите по ссылке из него,
+                            чтобы подтвердить email, а затем <Link to="/login" className={styles.footerLink}>войдите</Link>.
+                        </p>
+                    </div>
+                )}
+
+                {method === 'email' && !isRegistered && (
                     <form className={styles.form} onSubmit={handleEmailSubmit}>
                         {displayError && (
                             <div className={styles.error}>
@@ -227,7 +237,9 @@ export default function RegisterPage() {
                         )}
                         <button className={styles.submitBtn} type="submit">Зарегистрироваться</button>
                     </form>
-                ) : (
+                )}
+
+                {method === 'phone' && (
                     <form className={styles.form} onSubmit={codeSent ? handlePhoneSubmit : handleSendCode}>
                         <div className={styles.group}>
                             <label className={styles.label}>Имя</label>

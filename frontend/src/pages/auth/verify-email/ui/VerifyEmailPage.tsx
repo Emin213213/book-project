@@ -1,24 +1,39 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '@/shared/ui/Icon.tsx';
 import Loader from '@/shared/ui/Loader.tsx';
 import styles from './VerifyEmailPage.module.css';
 import { API_CLIENT } from '@/shared/api/apiClient';
 
 export default function VerifyEmailPage() {
-  const [verified, setVerified] = useState(false);
-  const [error, setError] = useState<string>();
-  useEffect(() => {
-    const controller = new AbortController();
-    void API_CLIENT.get('/verification-email-token', { signal: controller.signal })
-      .then(() => setVerified(true))
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(error instanceof Error ? error.message : 'Ошибка активации');
-        }
-      });
-    return () => controller.abort();
-  }, []);
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token') ?? '';
+
+  // Токен одноразовый: useQuery склеивает двойной запуск StrictMode в один запрос,
+  // а повторы и рефетчи отключены, чтобы не отправить уже использованный токен.
+  const { isSuccess, isLoading, error } = useQuery({
+    queryKey: ['verify-email', token],
+    queryFn: async () => {
+      await API_CLIENT.post('/auth/verification-email-token', { token });
+      return true;
+    },
+    enabled: token !== '',
+    retry: false,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  const getStatusText = (): string => {
+    if (token === '') {
+      return 'В ссылке нет токена подтверждения';
+    }
+    if (error) {
+      return error.message;
+    }
+    return isSuccess ? 'Ваш аккаунт активирован' : 'Проверяем вашу ссылку...';
+  };
 
   return (
     <div className={styles.wrapper}>
@@ -29,13 +44,11 @@ export default function VerifyEmailPage() {
           </div>
           <h1 className={styles.title}>Активация аккаунта</h1>
           <p className={styles.subtitle}>
-            {error ?? (verified
-              ? 'Ваш аккаунт активирован'
-              : 'Проверяем вашу ссылку...')}
+            {getStatusText()}
           </p>
         </div>
 
-        {verified ? (
+        {isSuccess && (
           <>
             <div className={styles.success}>
               <div className={styles.successIcon}>
@@ -50,7 +63,9 @@ export default function VerifyEmailPage() {
               <Link to="/login" className={styles.footerLink}>Войти</Link>
             </p>
           </>
-        ) : (
+        )}
+
+        {isLoading && (
           <div className={styles.loading}>
             <Loader />
           </div>
