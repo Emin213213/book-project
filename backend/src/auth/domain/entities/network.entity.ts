@@ -20,7 +20,7 @@
     
         @Column({
             enum:OauthProviderEnum,
-            length:255
+            type: 'enum',
         })
         private provider:OauthProviderEnum
     

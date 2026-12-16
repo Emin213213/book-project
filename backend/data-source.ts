@@ -6,6 +6,7 @@ import {Session} from "@/auth/domain/entities/session.entity";
   import {Author} from "@/product/domain/entities/author.entity";
   import {Role} from "@/auth/domain/entities/role.entity";
   import {Permission} from "@/auth/domain/entities/permission.entity";
+  import {Network} from "@/auth/domain/entities/network.entity";
 
 export default new DataSource({
   type: 'mysql',
@@ -14,7 +15,7 @@ export default new DataSource({
   username: 'root',
   password: 'root',
   database: 'book_shop',
-  entities: [Book, User,Session,Category,Author,Role,Permission],
+  entities: [Book, User,Session,Category,Author,Role,Permission,Network],
   migrations: ['migrations/*{.ts,.js}'],
   synchronize:false
 });

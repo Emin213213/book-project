@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class Migration1795979785978 implements MigrationInterface {
-    name = 'Migration1795979785978'
+export class AddPhoneToUsers1795979785978 implements MigrationInterface {
+    name = 'AddPhoneToUsers1795979785978'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`DROP INDEX \`IDX_e131e569c75b7d1aa8a73ffa83\` ON \`session\``);

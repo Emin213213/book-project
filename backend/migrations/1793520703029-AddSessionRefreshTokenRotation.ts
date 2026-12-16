@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class Migration1793520703029 implements MigrationInterface {
-    name = 'Migration1793520703029'
+export class AddSessionRefreshTokenRotation1793520703029 implements MigrationInterface {
+    name = 'AddSessionRefreshTokenRotation1793520703029'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE \`session\` ADD \`refresh_token_hash\` char(64) NULL`);
