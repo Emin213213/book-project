@@ -3,12 +3,14 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '@/shared/ui/Icon.tsx';
 import styles from './ResetPasswordPage.module.css';
 import { API_CLIENT } from '@/shared/api/apiClient';
+import { getResetPasswordErrorMessage, isResetLinkBroken } from '@/modules/user/lib/getResetPasswordErrorMessage';
 
 export default function ResetPasswordPage() {
     const [password, setPassword] = useState('');
     const [confirm, setConfirm] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [done, setDone] = useState(false);
+    const [linkBroken, setLinkBroken] = useState(false);
 
     const [searchParams] = useSearchParams();
 
@@ -16,6 +18,7 @@ export default function ResetPasswordPage() {
         e.preventDefault();
 
         setError(null);
+        setLinkBroken(false);
 
         if (password !== confirm) {
             setError('Пароли не совпадают');
@@ -31,14 +34,15 @@ export default function ResetPasswordPage() {
 
         try {
             await API_CLIENT.post('/auth/reset-password', {
+                token,
                 password,
-                passwordConfirmation: confirm,
-            }, { params: { token } });
+                password_confirmation: confirm,
+            });
 
             setDone(true);
         } catch (err) {
-            console.error(err);
-            setError(err instanceof Error ? err.message : 'Ошибка соединения с сервером');
+            setError(getResetPasswordErrorMessage(err));
+            setLinkBroken(isResetLinkBroken(err));
         }
     };
 
@@ -79,6 +83,14 @@ export default function ResetPasswordPage() {
                                 <Icon name="error_outline" />
                                 {error}
                             </div>
+                        )}
+
+                        {linkBroken && (
+                            <p className={styles.footer}>
+                                <Link to="/forgot-password" className={styles.footerLink}>
+                                    Запросить новое письмо
+                                </Link>
+                            </p>
                         )}
 
                         <div className={styles.group}>

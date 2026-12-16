@@ -1,23 +1,24 @@
-import {IsNotEmpty, IsOptional, IsString} from "class-validator";
-import {User} from "@/auth/domain/entities/user.entity";
+import {IsNotEmpty, IsString} from "class-validator";
+import {ApiProperty} from "@nestjs/swagger";
 
 
 export class ResetPasswordDto {
 
-    @IsOptional()
-    user: User
+    @ApiProperty({description: 'The password reset token from the link in the email.'})
+    @IsString()
+    @IsNotEmpty({
+        message: 'Введите корректный токен'
+    })
+    token: string;
 
+    @ApiProperty({example: 'new-secret123'})
     @IsString()
     @IsNotEmpty()
     password: string;
 
+    @ApiProperty({description: 'Must match password.', example: 'new-secret123'})
     @IsString()
     @IsNotEmpty()
     password_confirmation: string;
-
-
-    public withUser(authUser: User) {
-        this.user = authUser
-    }
 
 }

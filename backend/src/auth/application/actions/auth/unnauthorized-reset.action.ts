@@ -4,27 +4,30 @@ import {UnnauthorizedResetPasswordDto} from "@/auth/application/input/unnauthori
 import {UserNotFoundException} from "@/auth/domain/exceptions/user-not-found.exception";
 import {InjectEntityManager} from "@nestjs/typeorm";
 import {EntityManager} from "typeorm";
+import {TokenHasher} from "@/auth/application/services/token.hasher";
 
 @Injectable()
 export class UnnauthorizedResetAction {
 
     constructor(
         @Inject(USER_REPOSITORY) private readonly userRepository: IUserRepository,
-        @InjectEntityManager() private readonly manager: EntityManager
+        @InjectEntityManager() private readonly manager: EntityManager,
+        private readonly tokenHasher: TokenHasher,
     ) {}
 
 
-    public async handle(context: UnnauthorizedResetPasswordDto) {
-        const user = await this.userRepository.findByResetToken(context.token)
+    public async handle(context: UnnauthorizedResetPasswordDto): Promise<void> {
+        const user = await this.userRepository.findByResetToken(
+            this.tokenHasher.hash(context.token),
+        );
 
         if (!user) {
-            throw new UserNotFoundException()
+            throw new UserNotFoundException();
         }
 
-        user.passwordResetToken = null;
+        user.cancelPasswordReset();
 
-
-        await this.manager.save(user)
+        await this.manager.save(user);
     }
 
 }

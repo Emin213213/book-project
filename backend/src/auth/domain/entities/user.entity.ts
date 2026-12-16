@@ -11,14 +11,15 @@ import {
 import {Uuid} from '@/common/domain/value-objects/uuid.vo';
 import {Email} from '../value-objects/email.vo';
 import {Session} from "@/auth/domain/entities/session.entity";
-import {randomBytes} from "crypto";
 import {NetworkUser} from "@/auth/domain/value-objects/network-user.vo";
 import {Role} from "@/auth/domain/entities/role.entity";
 import {InvalidUserNameException} from "@/auth/domain/exceptions/user/invalid-user-name.exception";
 import {VerificationEmailTokenException} from "@/auth/domain/exceptions/verification_email_token.exception";
 import {EmailVerificationTokenExpiredException} from "@/auth/domain/exceptions/email-verification-token-expired.exception";
+import {PasswordResetTokenExpiredException} from "@/auth/domain/exceptions/password-reset-token-expired.exception";
 
 const EMAIL_VERIFICATION_TTL_MINUTES = 60;
+const PASSWORD_RESET_TTL_MINUTES = 60;
 const MS_PER_MINUTE = 60_000;
 const SUPER_ADMIN_SLUG = "super-admin";
 
@@ -73,6 +74,13 @@ export class User {
         nullable: true
     })
     passwordResetToken: string | null
+
+    @Column({
+        name: 'password_reset_token_expires_at',
+        type: 'timestamp',
+        nullable: true
+    })
+    passwordResetTokenExpiresAt: Date | null
 
     @Column({
         name:'email_verification_token',
@@ -230,16 +238,53 @@ export class User {
     }
 
 
-    /** Супер-админ защищён от изменений и удаления со стороны других администраторов. */
     public isSuperAdmin(): boolean {
         return this.role.some((role) => role.slug === SUPER_ADMIN_SLUG);
     }
 
 
-    public generateToken(): this {
-        const token = randomBytes(30).toString('base64')
-        this.passwordResetToken = token
-        return this
+    /**
+     * Выдаёт токен сброса пароля. В БД хранится только хеш: сырой токен уходит в письмо,
+     * чтобы утечка таблицы `users` не давала готовых ссылок для сброса чужого пароля.
+     *
+     * @param tokenHash хеш токена (см. `TokenHasher.hash`)
+     * @param ttlMinutes сколько минут ссылка из письма остаётся рабочей
+     */
+    public setPasswordResetToken(
+        tokenHash: string,
+        ttlMinutes: number = PASSWORD_RESET_TTL_MINUTES,
+    ): void {
+        this.passwordResetToken = tokenHash;
+        this.passwordResetTokenExpiresAt = new Date(Date.now() + ttlMinutes * MS_PER_MINUTE);
+    }
+
+
+    /**
+     * Есть ли ещё действующий токен сброса. Истёкший не мешает запросить новое письмо.
+     *
+     * @returns `true`, если токен выдан и срок его жизни не вышел
+     */
+    public hasActivePasswordResetToken(): boolean {
+        const expiresAt = this.passwordResetTokenExpiresAt;
+
+        return this.passwordResetToken !== null && expiresAt !== null && expiresAt > new Date();
+    }
+
+
+
+    public resetPassword(passwordHash: string): void {
+        if (!this.hasActivePasswordResetToken()) {
+            throw new PasswordResetTokenExpiredException();
+        }
+
+        this.password = passwordHash;
+        this.cancelPasswordReset();
+    }
+
+
+    public cancelPasswordReset(): void {
+        this.passwordResetToken = null;
+        this.passwordResetTokenExpiresAt = null;
     }
 
  
