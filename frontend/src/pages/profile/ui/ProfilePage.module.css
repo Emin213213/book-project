@@ -131,6 +131,117 @@
   padding: 28px;
 }
 
+.phoneCard {
+  margin-top: 20px;
+}
+
+.phoneRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.phoneIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(99, 102, 241, 0.08);
+  color: #6366F1;
+}
+
+.phoneInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.phoneTitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.phoneValue {
+  margin-top: 2px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.phoneForm {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.phoneHint {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.phoneError {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: #DC2626;
+}
+
+.phoneError:empty {
+  display: none;
+}
+
+.phoneLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 10px;
+}
+
+.phoneLinkBtn {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #6366F1;
+  cursor: pointer;
+}
+
+.phoneActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.phoneSecondaryBtn {
+  padding: 10px 20px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-white);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.phoneSecondaryBtn:hover:not(:disabled) {
+  border-color: #6366F1;
+}
+
+.phoneLinkBtn:disabled,
+.phoneSecondaryBtn:disabled,
+.phoneCard .btnPrimary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .formGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;

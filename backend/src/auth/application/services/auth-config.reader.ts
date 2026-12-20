@@ -1,9 +1,10 @@
 import {Inject, Injectable} from "@nestjs/common";
-import {ConfigType} from "@nestjs/config";
-import {authConfig} from "@/auth/infrastructure/config/auth.config";
+import type {ConfigType} from "@nestjs/config";
 import type {CountryCode} from "libphonenumber-js";
 
-/** Единая точка чтения настроек модуля auth: токены, OAuth-провайдеры, Twilio. */
+import {authConfig} from "@/auth/infrastructure/config/auth.config";
+import type {AttemptPolicy} from "@/auth/domain/value-objects/attempt-policy";
+
 @Injectable()
 export class AuthConfigReader {
     constructor(
@@ -11,7 +12,7 @@ export class AuthConfigReader {
     ) {}
 
     public accessTokenTtlMs(): number {
-        return this.config.token.expiresIn
+        return this.config.token.expiresIn;
     }
 
     public refreshTokenTtlMs(rememberMe: boolean): number {
@@ -21,30 +22,45 @@ export class AuthConfigReader {
     }
 
     public getGoogleClientId(): string {
-        return this.config.google.clientId
+        return this.config.google.clientId;
     }
 
     public getGoogleSecret(): string {
-        return this.config.google.secret
+        return this.config.google.secret;
     }
 
     public getGoogleCallBackUrl(): string {
-        return this.config.google.callbackUrl
+        return this.config.google.callbackUrl;
     }
 
+
+    public getPhoneCodeAttemptPolicy(): AttemptPolicy {
+        return this.config.limits.phoneCode;
+    }
+
+    public getPhoneCodeSendPolicy(): AttemptPolicy {
+        return this.config.limits.phoneCodeSend;
+    }
+
+    public getPhoneCodeCooldownMs(): number {
+        return this.config.limits.phoneCodeCooldownMs;
+    }
+
+
+
     public getPhoneRegions(): readonly CountryCode[] {
-        return this.config.phone.regions
+        return this.config.phone.regions;
     }
 
     public getTwilioAccountSid(): string {
-        return this.config.twilio.accountSid
+        return this.config.twilio.accountSid;
     }
 
     public getTwilioAuthToken(): string {
-        return this.config.twilio.authToken
+        return this.config.twilio.authToken;
     }
 
     public getTwilioPhoneNumber(): string {
-        return this.config.twilio.phoneNumber
+        return this.config.twilio.phoneNumber;
     }
 }

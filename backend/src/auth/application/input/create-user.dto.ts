@@ -1,4 +1,4 @@
-import {IsEmail, IsNotEmpty, IsString, MinLength} from "class-validator";
+import {IsNotEmpty, IsString, MinLength} from "class-validator";
 import {Email} from "@/auth/domain/value-objects/email.vo";
 import {Transform} from "class-transformer";
 import {ApiProperty} from "@nestjs/swagger";

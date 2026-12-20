@@ -32,3 +32,4 @@ Thumbs.db
 
 # Local fake Twilio service
 /fake-twilio/
+/fake-twilio.zip

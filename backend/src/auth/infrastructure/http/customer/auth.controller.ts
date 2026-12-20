@@ -34,23 +34,32 @@ import {
     ApiOperation,
     ApiParam,
     ApiTags,
+    ApiTooManyRequestsResponse,
     ApiUnauthorizedResponse,
     ApiUnprocessableEntityResponse,
 } from "@nestjs/swagger";
 import {CreateUserDto} from "@/auth/application/input/create-user.dto";
 import {CreateUserAction} from "@/auth/application/actions/auth/create-user.action";
-import {SendPhoneCodeAction} from "@/auth/application/actions/auth/send-phone-code.action";
+import {SendPhoneCodeAction} from "@/auth/application/actions/auth/phone/send-phone-code.action";
 import {SendPhoneCodeDto} from "@/auth/application/input/send-phone-code.dto";
 import {VerifyPhoneCodeDto} from "@/auth/application/input/verify-phone-code.dto";
-import {VerifyPhoneCodeAction} from "@/auth/application/actions/auth/verify-phone-code.action";
+import {VerifyPhoneCodeAction} from "@/auth/application/actions/auth/phone/verify-phone-code.action";
+import {RequestPhoneChangeAction} from "@/auth/application/actions/auth/phone/request-phone-change.action";
+import {RequestPhoneChangeDto} from "@/auth/application/input/request-phone-change.dto";
+import {ConfirmPhoneChangeAction} from "@/auth/application/actions/auth/phone/confirm-phone-change.action";
+import {ConfirmPhoneChangeDto} from "@/auth/application/input/confirm-phone-change.dto";
 import {DomainErrorResource} from "@/common/infrastructure/http/resources/domain-error.resource";
 import {ValidationErrorResource} from "@/common/infrastructure/http/resources/validation-error.resource";
 import {ForgotPasswordDto} from "@/auth/application/input/forgot-password.dto";
 import {ForgotPasswordAction} from "@/auth/application/actions/auth/forgot-password.action";
+import {GetCurrentUserAction} from "@/auth/application/actions/auth/get-current-user.action";
+import {UserResource} from "@/auth/infrastructure/http/customer/resources/user.resource";
 import {LogoutUserAction} from "@/auth/application/actions/auth/logout-user.action";
 import {AuthGuard} from "@/auth/infrastructure/http/guards/auth.guard";
 import {CurrentUser} from "@/common/infrastructure/decorators/current-user.decorator";
 import type {AuthContext} from "@/common/application/auth/auth-context";
+import {SkipThrottle, ThrottlerGuard} from "@nestjs/throttler";
+import {AUTH_THROTTLERS} from "@/auth/infrastructure/config/auth-throttlers";
 
 
 @ApiTags('Auth')
@@ -68,6 +77,9 @@ export class AuthController {
         @Inject() private readonly verifyPhoneCodeAction: VerifyPhoneCodeAction,
         @Inject() private readonly forgotPasswordAction: ForgotPasswordAction,
         @Inject() private readonly logoutUserAction: LogoutUserAction,
+        @Inject() private readonly requestPhoneChangeAction: RequestPhoneChangeAction,
+        @Inject() private readonly confirmPhoneChangeAction: ConfirmPhoneChangeAction,
+        @Inject() private readonly getCurrentUserAction: GetCurrentUserAction,
     ) {
     }
 
@@ -132,6 +144,10 @@ export class AuthController {
 
     @Post('/send-phone-code')
     @HttpCode(204)
+    @UseGuards(ThrottlerGuard)
+    @SkipThrottle({
+        [AUTH_THROTTLERS.phoneCode]: true,
+    })
     @ApiOperation({
         operationId: 'auth.sendPhoneCode',
         summary: 'Send an SMS sign-in code',
@@ -174,12 +190,18 @@ export class AuthController {
         description: 'The request body failed validation.',
         type: ValidationErrorResource,
     })
+    @ApiTooManyRequestsResponse({description: 'Too many attempts. Try again later.'})
     public async sendPhoneCode(@Body() context: SendPhoneCodeDto): Promise<void> {
         await this.sendPhoneCodeAction.handle(context);
     }
 
 
     @Post('/verify-phone-code')
+    @UseGuards(ThrottlerGuard)
+    @SkipThrottle({
+        [AUTH_THROTTLERS.phoneCodeSend]: true,
+        [AUTH_THROTTLERS.phoneCodeCooldown]: true,
+    })
     @ApiOperation({
         operationId: 'auth.verifyPhoneCode',
         summary: 'Sign in with an SMS code',
@@ -213,6 +235,7 @@ export class AuthController {
         description: 'The request body failed validation.',
         type: ValidationErrorResource,
     })
+    @ApiTooManyRequestsResponse({description: 'Too many attempts. Try again later.'})
     public async verifyPhoneCode(
         @Body() context: VerifyPhoneCodeDto,
         @Ip() ip: string,
@@ -226,6 +249,102 @@ export class AuthController {
 
     }
 
+
+    @Post('/request-phone-change')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @UseGuards(AuthGuard, ThrottlerGuard)
+    @SkipThrottle({
+        [AUTH_THROTTLERS.phoneCode]: true,
+    })
+    @ApiBearerAuth()
+    @ApiOperation({
+        operationId: 'auth.requestPhoneChange',
+        summary: 'Request a phone number change',
+        description: `<small>
+
+<!-- theme: info -->
+> ## Description
+>
+> Sends an SMS with a confirmation code to the new number. The code is valid for one minute.
+> The phone number stays unchanged until the code is confirmed by \`/auth/confirm-phone-change\`.
+
+<!-- theme: warning -->
+> ## Errors
+>
+> | Code | Status | Reason |
+> |---|---|---|
+> | \`INVALID_PHONE_NUMBER\` | 400 | The number does not match any supported region |
+
+</small>`,
+    })
+    @ApiNoContentResponse({description: 'The code was sent. The response body is empty.'})
+    @ApiBadRequestResponse({
+        description: 'A business rule was violated.',
+        type: DomainErrorResource,
+    })
+    @ApiUnprocessableEntityResponse({
+        description: 'The request body failed validation.',
+        type: ValidationErrorResource,
+    })
+    @ApiUnauthorizedResponse({description: 'The access token is missing, invalid or expired.'})
+    @ApiTooManyRequestsResponse({description: 'Too many attempts. Try again later.'})
+    public async requestPhoneChange(
+        @CurrentUser() auth: AuthContext,
+        @Body() context: RequestPhoneChangeDto,
+    ): Promise<void> {
+        await this.requestPhoneChangeAction.handle(auth.user.id, context);
+    }
+
+    @Post('/confirm-phone-change')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @UseGuards(AuthGuard, ThrottlerGuard)
+    @SkipThrottle({
+        [AUTH_THROTTLERS.phoneCodeSend]: true,
+        [AUTH_THROTTLERS.phoneCodeCooldown]: true,
+    })
+    @ApiBearerAuth()
+    @ApiOperation({
+        operationId: 'auth.confirmPhoneChange',
+        summary: 'Confirm a phone number change',
+        description: `<small>
+
+<!-- theme: info -->
+> ## Description
+>
+> Checks the SMS code and saves the new phone number for the current user.
+> Send the same number as in \`/auth/request-phone-change\` and the code exactly as it appears
+> in the SMS, including the hyphen: \`123-456\`. The code is deleted after a successful change.
+
+<!-- theme: warning -->
+> ## Errors
+>
+> | Code | Status | Reason |
+> |---|---|---|
+> | \`INVALID_PHONE_NUMBER\` | 400 | The number does not match any supported region |
+> | \`PHONE_CODE_EXPIRED\` | 400 | The code has expired or was not requested |
+> | \`INVALID_PHONE_CODE\` | 400 | The code does not match the one sent |
+> | \`USER_PHONE_ALREADY_EXISTS\` | 400 | The number is linked to another user |
+> | \`USER_NOT_FOUND\` | 400 | The current user no longer exists |
+
+</small>`,
+    })
+    @ApiNoContentResponse({description: 'The phone number was changed. The response body is empty.'})
+    @ApiBadRequestResponse({
+        description: 'A business rule was violated.',
+        type: DomainErrorResource,
+    })
+    @ApiUnprocessableEntityResponse({
+        description: 'The request body failed validation.',
+        type: ValidationErrorResource,
+    })
+    @ApiUnauthorizedResponse({description: 'The access token is missing, invalid or expired.'})
+    @ApiTooManyRequestsResponse({description: 'Too many attempts. Try again later.'})
+    public async confirmPhoneChange(
+        @CurrentUser() auth: AuthContext,
+        @Body() context: ConfirmPhoneChangeDto,
+    ): Promise<void> {
+        await this.confirmPhoneChangeAction.handle(auth.user.id, context);
+    }
 
     @Post('/login')
     @ApiOperation({
@@ -272,6 +391,22 @@ export class AuthController {
         });
 
         return AuthResource.make(result.user, result);
+    }
+
+    @Get('/current-user')
+    @UseGuards(AuthGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        operationId: 'auth.getCurrentUser',
+        summary: 'Get the current user',
+        description: 'Returns the up-to-date profile of the user that the access token belongs to.',
+    })
+    @ApiOkResponse({description: 'The current user.', type: UserResource})
+    @ApiUnauthorizedResponse({description: 'The access token is missing, invalid or expired.'})
+    public async getCurrentUser(@CurrentUser() auth: AuthContext): Promise<UserResource> {
+        const user = await this.getCurrentUserAction.handle(auth.user.id);
+
+        return UserResource.make(user);
     }
 
     @Post('/logout')

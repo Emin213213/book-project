@@ -1,6 +1,6 @@
 import {LoggerServiceInterface} from "@/common/domain/contracts/logger.service.interface";
 import {Logger} from '@nestjs/common/'
-import {Inject, Injectable} from "@nestjs/common";
+import {Injectable} from "@nestjs/common";
 import {sprintf} from "sprintf-js";
 
 @Injectable()

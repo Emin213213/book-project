@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { toast } from 'react-hot-toast';
 import { Navigate } from 'react-router-dom';
 import { useUserStore } from '@/modules/user';
 import { useReplaceRequestsStore } from '@/modules/replace-request';
@@ -10,6 +11,7 @@ import type { Order } from '@/modules/order';
 import type { ReplaceRequest } from '@/modules/replace-request';
 import PhotoUpload from '@/shared/ui/PhotoUpload.tsx';
 import Icon from '@/shared/ui/Icon.tsx';
+import PhoneCard from './PhoneCard';
 import styles from './ProfilePage.module.css';
 
 type Tab = 'profile' | 'orders' | 'requests' | 'subscriptions' | 'settings';
@@ -29,7 +31,7 @@ const statusColors: Record<string, string> = {
 };
 
 export default function ProfilePage() {
-  const { user, isAuth, updateProfile, changePassword, error, clearError } = useUserStore();
+  const { user, isAuth, refreshUser, updateProfile, changePassword, error, clearError } = useUserStore();
   const { requests, fetchRequests, updateStatus: updateReqStatus } = useReplaceRequestsStore();
   const { subscriptions, unsubscribe } = useStockSubscriptionsStore();
   const [tab, setTab] = useState<Tab>('profile');
@@ -39,7 +41,6 @@ export default function ProfilePage() {
   // Profile form
   const [name, setName] = useState(() => user?.name ?? '');
   const [email, setEmail] = useState(() => user?.email ?? '');
-  const [phone, setPhone] = useState(() => user?.phone ?? '');
   const [avatar, setAvatar] = useState<string | null>(() => user?.avatar ?? null);
   const [saved, setSaved] = useState(false);
 
@@ -48,6 +49,10 @@ export default function ProfilePage() {
   const [newPass, setNewPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
   const [passMsg, setPassMsg] = useState('');
+
+  useEffect(() => {
+    refreshUser().catch(() => toast.error('Не вдалося оновити дані профілю'));
+  }, [refreshUser]);
 
   useEffect(() => {
     if (user && tab === 'orders') {
@@ -79,7 +84,7 @@ export default function ProfilePage() {
 
   const handleProfileSave = async (e: FormEvent) => {
     e.preventDefault();
-    await updateProfile({ name: name.trim(), email: email.trim(), phone: phone.trim(), avatar });
+    await updateProfile({ name: name.trim(), email: email.trim(), avatar });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -163,16 +168,14 @@ export default function ProfilePage() {
                   <label className={styles.label}>Email</label>
                   <input className={styles.input} type="email" value={email} onChange={e => setEmail(e.target.value)} required />
                 </div>
-                <div className={styles.group}>
-                  <label className={styles.label}>Телефон</label>
-                  <input className={styles.input} type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+380 (XX) XXX-XX-XX" />
-                </div>
               </div>
               <div className={styles.formActions}>
                 {saved && <span className={styles.savedMsg}><Icon name="check_circle" /> Збережено</span>}
                 <button type="submit" className={styles.btnPrimary}><Icon name="save" /> Зберегти</button>
               </div>
             </form>
+
+            <PhoneCard currentPhone={user?.phone ?? ''} />
           </>
         )}
 

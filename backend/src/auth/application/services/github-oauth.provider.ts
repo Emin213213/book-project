@@ -1,9 +1,7 @@
 import {AbstractOauthProvider} from "@/auth/application/services/abstract-oauth-provider";
 import {NetworkUser} from "@/auth/domain/value-objects/network-user.vo";
 import {OauthProviderEnum} from "@/auth/domain/enum/oauth-provider.enum";
-import {Inject, Injectable} from "@nestjs/common";
-import {GOOGLE_OAUTH_CLIENT} from "@/auth/infrastructure/constants";
-import {OAuth2Client} from "google-auth-library";
+import {Injectable} from "@nestjs/common";
 import {Email} from "@/auth/domain/value-objects/email.vo";
 
 
@@ -18,7 +16,7 @@ export class GithubOauthProvider extends AbstractOauthProvider {
         return OauthProviderEnum.GITHUB;
     }
 
-    async authenticate(code: string): Promise<NetworkUser> {
+    async authenticate(): Promise<NetworkUser> {
         return new NetworkUser(
             '',
             new Email(''),

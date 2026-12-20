@@ -13,6 +13,7 @@ interface CodeStepProps {
   readonly code: string;
   readonly errorMessage?: string;
   readonly isPending: boolean;
+  readonly resendSecondsLeft: number;
   readonly onCodeChange: (code: string) => void;
   readonly onSubmit: () => void;
   readonly onResend: () => void;
@@ -27,19 +28,22 @@ function validateCode(code: string): string | undefined {
   return CODE_PATTERN.test(code) ? undefined : INVALID_FORMAT_MESSAGE;
 }
 
-/** Второй шаг входа: ввод кода из SMS. */
+
 export default function CodeStep({
   phone,
   code,
   errorMessage,
   isPending,
+  resendSecondsLeft,
   onCodeChange,
   onSubmit,
   onResend,
   onChangePhone,
 }: CodeStepProps): ReactElement {
+
   const [validationError, setValidationError] = useState<string | undefined>();
   const displayedError = validationError ?? errorMessage;
+  const isResendBlocked = resendSecondsLeft > 0;
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -93,9 +97,11 @@ export default function CodeStep({
           type="button"
           className={styles.resendBtn}
           onClick={handleResend}
-          disabled={isPending}
+          disabled={isPending || isResendBlocked}
         >
-          Отправить код повторно
+          {isResendBlocked
+            ? `Отправить повторно через ${resendSecondsLeft} с`
+            : 'Отправить код повторно'}
         </button>
         <button
           type="button"

@@ -1,4 +1,4 @@
-import { InvalidEmailException } from "@/auth/domain/exceptions/invalid.email.exception";
+import { InvalidEmailException } from "@/auth/domain/exceptions/invalid-email.exception";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

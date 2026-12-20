@@ -1,3 +1,4 @@
+import { ErrorCode } from '@/auth/domain/exceptions/error-code.enum';
 import { DomainException } from '@/common/domain/domain.exception';
 
 /** Сообщает, что роли попытались назначить несуществующее разрешение. */
@@ -7,6 +8,6 @@ export class UnknownPermissionException extends DomainException {
   }
 
   public getErrorCode(): string {
-    return 'UNKNOWN_PERMISSION';
+    return ErrorCode.UNKNOWN_PERMISSION;
   }
 }

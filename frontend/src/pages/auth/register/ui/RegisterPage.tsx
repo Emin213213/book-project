@@ -6,6 +6,8 @@ import styles from '@/shared/ui/AuthForm.module.css';
 import { API_CLIENT } from '@/shared/api/apiClient';
 import {ErrorCode} from "@/modules/user";
 
+const REGISTER_FAILED_MESSAGE = 'Не удалось зарегистрироваться. Попробуйте ещё раз';
+
 type AuthMethod = 'email' | 'phone';
 
 interface ValidationErrorResponse {
@@ -52,7 +54,10 @@ export default function RegisterPage() {
 
         switch (error) {
             case  ErrorCode.USER_EMAIL_ALREADY_EXISTS:
-                setLocalError('Юзер уже существует')
+                setLocalError('Юзер уже существует');
+                break;
+            default:
+                setLocalError(REGISTER_FAILED_MESSAGE);
         }
 
     }
@@ -84,21 +89,17 @@ export default function RegisterPage() {
             } else if (res.status === 422) {
                 const data = res.data
                 setErrors(data)
-
-                console.log('res data',)
             } else {
                 const data: {
                     message: string,
                     errorCode: string,
                     statusCode: number
                 } = res.data
-                console.log(data)
-                console.log(parserErrorCode(data.errorCode))
-
+                parserErrorCode(data.errorCode);
             }
 
-        } catch (err) {
-            console.log(err)
+        } catch {
+            setLocalError(REGISTER_FAILED_MESSAGE);
         }
 
 

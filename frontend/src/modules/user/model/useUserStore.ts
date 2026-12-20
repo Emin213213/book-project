@@ -17,6 +17,10 @@ interface UserState {
   logout: () => Promise<void>;
   /** Только локальная очистка: для случаев, когда сервер уже отверг сессию (401). */
   clearSession: () => void;
+  /** Обновляет номер локально, после подтверждения на сервере. */
+  setPhone: (phone: string) => void;
+  /** Подтягивает профиль с сервера: локальная копия могла устареть. */
+  refreshUser: () => Promise<void>;
   updateProfile: (
     data: Partial<Pick<User, 'name' | 'email' | 'phone' | 'avatar'>>,
   ) => Promise<void>;
@@ -89,6 +93,21 @@ export const useUserStore = create<UserState>()(
           isAuth: false,
           error: null,
         }),
+
+      setPhone: (phone: string) =>
+        set((state) => ({
+          user: state.user ? { ...state.user, phone } : null,
+        })),
+
+      refreshUser: async () => {
+        const { accessToken } = get();
+        if (!accessToken) return;
+        const user = await userService.getCurrentUser();
+        // Пока шёл запрос, пользователь мог выйти или войти в другой аккаунт.
+        if (get().accessToken === accessToken) {
+          set({ user });
+        }
+      },
 
       updateProfile: async (data) => {
         const { user } = get();

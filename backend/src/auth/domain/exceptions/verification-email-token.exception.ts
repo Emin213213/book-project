@@ -1,4 +1,3 @@
-import { BadRequestException } from "@nestjs/common";
 import {DomainException} from "@/common/domain/domain.exception";
 import {ErrorCode} from "@/auth/domain/exceptions/error-code.enum";
 

@@ -2,7 +2,10 @@ import type { User, LoginData, RegisterData, UnnothorizedTokenData } from '../mo
 import type {
   AuthResponse,
   AuthSession,
+  ConfirmPhoneChangeData,
+  RequestPhoneChangeData,
   SendPhoneCodeData,
+  UserResponse,
   VerifyPhoneCodeData,
 } from '../model/user.types';
 import { HttpStatusCode, isAxiosError } from 'axios';
@@ -54,23 +57,29 @@ export async function unnathorizedToken(input: UnnothorizedTokenData): Promise<v
   await API_CLIENT.post('/auth/unnathorized-password', input);
 }
 
+function fromUserResponse(profile: UserResponse): User {
+  return {
+    id: profile.id,
+    name: [profile.firstName, profile.lastName].filter(Boolean).join(' ') || profile.email,
+    email: profile.email,
+    phone: profile.phone ?? '',
+    avatar: null,
+    createdAt: profile.createdAt,
+  };
+}
+
+/** Загружает актуальный профиль пользователя текущей сессии. */
+export async function getCurrentUser(): Promise<User> {
+  const response = await API_CLIENT.get<UserResponse>('/auth/current-user');
+  return fromUserResponse(response.data);
+}
+
 function toAuthSession(response: AuthResponse): AuthSession {
   if (!response.accessToken || !response.user) {
     throw new Error('Некорректный ответ авторизации');
   }
 
-  const profile = response.user;
-  return {
-    accessToken: response.accessToken,
-    user: {
-      id: profile.id,
-      name: [profile.firstName, profile.lastName].filter(Boolean).join(' ') || profile.email,
-      email: profile.email,
-      phone: '',
-      avatar: null,
-      createdAt: profile.createdAt,
-    },
-  };
+  return { accessToken: response.accessToken, user: fromUserResponse(response.user) };
 }
 
 export async function login(input: LoginData): Promise<AuthSession | undefined> {
@@ -101,6 +110,14 @@ export async function sendPhoneCode(input: SendPhoneCodeData): Promise<void> {
 export async function verifyPhoneCode(input: VerifyPhoneCodeData): Promise<AuthSession> {
   const response = await API_CLIENT.post<AuthResponse>('/auth/verify-phone-code', input);
   return toAuthSession(response.data);
+}
+
+export async function requestPhoneChange(input: RequestPhoneChangeData): Promise<void> {
+  await API_CLIENT.post('/auth/request-phone-change', input);
+}
+
+export async function confirmPhoneChange(input: ConfirmPhoneChangeData): Promise<void> {
+  await API_CLIENT.post('/auth/confirm-phone-change', input);
 }
 
 export async function register(data: RegisterData): Promise<User> {

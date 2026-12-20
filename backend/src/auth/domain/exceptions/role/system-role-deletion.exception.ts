@@ -1,3 +1,4 @@
+import { ErrorCode } from '@/auth/domain/exceptions/error-code.enum';
 import { HttpStatus } from '@nestjs/common';
 
 import { DomainException } from '@/common/domain/domain.exception';
@@ -11,6 +12,6 @@ export class SystemRoleDeletionException extends DomainException {
   }
 
   public getErrorCode(): string {
-    return 'SYSTEM_ROLE_DELETION_FORBIDDEN';
+    return ErrorCode.SYSTEM_ROLE_DELETION_FORBIDDEN;
   }
 }

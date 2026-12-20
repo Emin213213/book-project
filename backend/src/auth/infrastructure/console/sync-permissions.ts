@@ -15,6 +15,7 @@ import {Permission} from "@/auth/domain/entities/permission.entity";
 import type {PermissionType} from "@/common/domain/permission.type";
 import {IRoleRepository} from "@/auth/domain/repositories/role.repository.interface";
 import {RoleRepository} from "@/auth/infrastructure/repository/role.repository";
+import {InvalidPermissionDefinitionException} from "@/auth/infrastructure/console/invalid-permission-definition.exception";
 
 
 class SyncPermissionsCommand {
@@ -153,7 +154,7 @@ class SyncPermissionsCommand {
             const loadedFile: unknown = (await import(file)).default
 
             if (!Array.isArray(loadedFile)) {
-                throw new Error(` '${file}' is not an correct permission definitions'`)
+                throw new InvalidPermissionDefinitionException(file);
             }
 
             all.push(...loadedFile)

@@ -1,5 +1,5 @@
 import {IsString, IsNotEmpty} from 'class-validator';
-import {ApiParam, ApiProperty} from "@nestjs/swagger";
+import {ApiProperty} from "@nestjs/swagger";
 
 
 export class CreateCategoryDto {

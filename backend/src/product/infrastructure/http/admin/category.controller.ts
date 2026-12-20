@@ -228,7 +228,6 @@ export class CategoryController {
   })
   public async create(@Body() context: CreateCategoryDto) {
     const category = await this.createCategoryAction.handle(context);
-    console.log(category);
     return CategoryResource.make(category);
   }
 
@@ -364,7 +363,7 @@ export class CategoryController {
     @Param("slug") slug: string,
     @Body() context: UpdateCategoryDto,
   ) {
-    const category = await this.updateCategoryAction.handle(context, slug);
+    await this.updateCategoryAction.handle(context, slug);
   }
 
   @Delete(":slug")

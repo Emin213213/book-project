@@ -4,7 +4,7 @@ import {EntityManager} from "typeorm";
 import {Inject, Injectable} from "@nestjs/common";
 import {
     PasswordConfirmationMismatchException
-} from "@/auth/domain/exceptions/password-confirmation-mismatch-.exception";
+} from "@/auth/domain/exceptions/password-confirmation-mismatch.exception";
 import {InjectEntityManager} from "@nestjs/typeorm";
 import {HasherService} from "@/common/application/services/hasher.service";
 import {TokenHasher} from "@/auth/application/services/token.hasher";

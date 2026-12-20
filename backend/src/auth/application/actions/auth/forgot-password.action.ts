@@ -8,7 +8,7 @@ import {InjectEntityManager} from "@nestjs/typeorm";
 import {EntityManager} from "typeorm";
 import {
     UserAlreadyRequestedPasswordResetException
-} from "@/auth/domain/exceptions/user-already-requested-password-reset-exception";
+} from "@/auth/domain/exceptions/user-already-requested-password-reset.exception";
 import {TokenHasher} from "@/auth/application/services/token.hasher";
 
 @Injectable()
@@ -20,8 +20,7 @@ export class ForgotPasswordAction {
         @Inject() private readonly frontEndLinkBuilder: FrontendLinkBuilder,
         @InjectEntityManager() private readonly manager: EntityManager,
         @Inject() private readonly tokenHasher: TokenHasher,
-    ) {
-    }
+    ) {}
 
     async handle(context: ForgotPasswordDto): Promise<void> {
         const user = await this.userRepository.findByEmail(context.email);

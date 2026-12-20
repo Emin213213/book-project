@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import type { Uuid } from "@/common/domain/value-objects/uuid.vo";
 import type { UpdateRoleDto } from "@/auth/application/input/admin/role/update-role.dto";
@@ -60,7 +60,7 @@ export class UpdateRoleAction {
       requested.has(permission.getSlug()),
     );
     if (permissions.length !== requested.size) {
-      throw new UnknownPermissionException()
+      throw new UnknownPermissionException();
     }
     return permissions;
   }

@@ -20,7 +20,8 @@ export interface  IUserRepository {
 
     findByEmail(email: Email | undefined): Promise<User | null>;
 
-    findByPhone(phone:string): Promise<User | null>
+    findByPhone(phone:string ): Promise<User | null>
+
 
     findByResetToken(token: string): Promise<User | null>;
 

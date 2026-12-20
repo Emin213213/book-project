@@ -23,6 +23,17 @@ export interface VerifyPhoneCodeData {
   readonly rememberMe?: boolean;
 }
 
+/** Запрос SMS-кода на новый номер. */
+export interface RequestPhoneChangeData {
+  readonly phone: string;
+}
+
+/** Подтверждение смены номера кодом из SMS. */
+export interface ConfirmPhoneChangeData {
+  readonly phone: string;
+  readonly code: string;
+}
+
 export interface UnnothorizedTokenData {
   token: string | null;
 }
@@ -39,6 +50,7 @@ export interface RegisterData {
 
 export const ErrorCode = {
   USER_EMAIL_ALREADY_EXISTS: 'USER_EMAIL_ALREADY_EXISTS',
+  USER_PHONE_ALREADY_EXISTS: 'USER_PHONE_ALREADY_EXISTS',
   USER_NOT_FOUND: 'USER_NOT_FOUND',
   INVALID_PHONE_NUMBER: 'INVALID_PHONE_NUMBER',
   INVALID_PHONE_CODE: 'INVALID_PHONE_CODE',
@@ -60,13 +72,17 @@ export type AuthSession = {
   readonly user: User;
 };
 
+/** Профиль пользователя в том виде, в котором его отдаёт бэкенд. */
+export type UserResponse = {
+  readonly id: string;
+  readonly firstName?: string | null;
+  readonly lastName?: string | null;
+  readonly email: string;
+  readonly phone?: string | null;
+  readonly createdAt: string;
+};
+
 export type AuthResponse = {
   readonly accessToken: string;
-  readonly user: {
-    readonly id: string;
-    readonly firstName?: string | null;
-    readonly lastName?: string | null;
-    readonly email: string;
-    readonly createdAt: string;
-  };
+  readonly user: UserResponse;
 };

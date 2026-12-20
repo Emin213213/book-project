@@ -1,7 +1,5 @@
 import {Category} from "@/product/domain/entities/category.entity";
 import {ICategoryRepository} from "@/product/domain/repositories/category.repository.interface";
-import {InjectRepository} from "@nestjs/typeorm";
-import {Book} from "@/product/domain/entities/book.entity";
 import {DataSource, Repository, SelectQueryBuilder} from "typeorm";
 import {Injectable} from "@nestjs/common";
 import {Uuid} from "@/common/domain/value-objects/uuid.vo";

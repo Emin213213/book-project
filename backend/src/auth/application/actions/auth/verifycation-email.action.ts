@@ -1,7 +1,7 @@
 import {VerifyEmailDto} from "@/auth/application/input/verify-email.dto";
 import {Inject, Injectable} from "@nestjs/common";
 import {IUserRepository, USER_REPOSITORY} from "@/auth/domain/repositories/user.repository.interface";
-import {VerificationEmailTokenException} from "@/auth/domain/exceptions/verification_email_token.exception";
+import {VerificationEmailTokenException} from "@/auth/domain/exceptions/verification-email-token.exception";
 import {InjectEntityManager} from "@nestjs/typeorm";
 import {EntityManager} from "typeorm";
 import {TokenHasher} from "@/auth/application/services/token.hasher";

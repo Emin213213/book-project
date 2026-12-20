@@ -1,6 +1,8 @@
 import { RefreshSessionAction } from "./application/actions/session/refresh-session.action";
 import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
+import { ConfigModule, type ConfigType } from "@nestjs/config";
+import { ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerStorageRedisService } from "@nest-lab/throttler-storage-redis";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { CreateUserAction } from "./application/actions/auth/create-user.action";
@@ -33,6 +35,7 @@ import { UpdateRoleAction } from "@/auth/application/actions/admin/role/update-r
 import { ConfirmOauthAction } from "@/auth/application/actions/auth/confirm-oauth.action";
 import { ForgotPasswordAction } from "@/auth/application/actions/auth/forgot-password.action";
 import { LoginByMailAction } from "@/auth/application/actions/auth/login-by-mail.action";
+import { GetCurrentUserAction } from "@/auth/application/actions/auth/get-current-user.action";
 import { LogoutUserAction } from "@/auth/application/actions/auth/logout-user.action";
 import { ResetPasswordAction } from "@/auth/application/actions/auth/reset-password.action";
 import { UnnauthorizedResetAction } from "@/auth/application/actions/auth/unnauthorized-reset.action";
@@ -46,6 +49,8 @@ import { OauthRegisterProvider } from "@/auth/application/services/oauth-registe
 import { RefreshSessionService } from "@/auth/application/services/session/refresh-session.service";
 import { SessionIssuer } from "@/auth/application/services/session/session-issuer.service";
 import { authConfig } from "@/auth/infrastructure/config/auth.config";
+import { AUTH_THROTTLERS } from "@/auth/infrastructure/config/auth-throttlers";
+import { ConfigReader } from "@/common/application/services/config.reader";
 import { AdminUserController } from "@/auth/infrastructure/http/admin/admin-user.controller";
 import { PermissionController } from "@/auth/infrastructure/http/admin/permission.controller";
 import { RoleController } from "@/auth/infrastructure/http/admin/role.controller";
@@ -54,18 +59,59 @@ import { AuthController } from "@/auth/infrastructure/http/customer/auth.control
 import { AuthGuard } from "@/auth/infrastructure/http/guards/auth.guard";
 import { PermissionGuard } from "@/auth/infrastructure/http/guards/permission.guard";
 import { PermissionService } from "@/auth/application/services/permission.service";
-import { SendPhoneCodeAction } from "@/auth/application/actions/auth/send-phone-code.action";
-import { VerifyPhoneCodeAction } from "@/auth/application/actions/auth/verify-phone-code.action";
+import { ConfirmPhoneChangeAction } from "@/auth/application/actions/auth/phone/confirm-phone-change.action";
+import { RequestPhoneChangeAction } from "@/auth/application/actions/auth/phone/request-phone-change.action";
+import { SendPhoneCodeAction } from "@/auth/application/actions/auth/phone/send-phone-code.action";
+import { VerifyPhoneCodeAction } from "@/auth/application/actions/auth/phone/verify-phone-code.action";
 import { PhoneCodeGenerator } from "@/auth/application/services/phone-code.generator";
 import { PHONE_NUMBER_NORMALIZER } from "@/auth/domain/contracts/phone-number-normalizer.interface";
 import { SMS_SENDER } from "@/auth/domain/contracts/sms-sender.interface";
 import { LibPhoneNumberNormalizer } from "@/auth/infrastructure/service/lib-phone-number.normalizer";
 import { TwilioService } from "@/auth/infrastructure/service/twilio.service";
+import { createPhoneTracker } from "@/auth/infrastructure/http/throttler-trackers";
+
+const PHONE_CODE_COOLDOWN_LIMIT = 1;
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, Session, Role, Permission]),
     ConfigModule.forFeature(authConfig),
+    ThrottlerModule.forRootAsync({
+      imports: [ConfigModule.forFeature(authConfig)],
+      inject: [authConfig.KEY, ConfigReader],
+
+      useFactory: (config: ConfigType<typeof authConfig>, configReader: ConfigReader) => {
+        const authConfigReader = new AuthConfigReader(config);
+        const phoneCode = authConfigReader.getPhoneCodeAttemptPolicy();
+        const phoneCodeSend = authConfigReader.getPhoneCodeSendPolicy();
+        const trackByPhone = createPhoneTracker(new LibPhoneNumberNormalizer(authConfigReader));
+
+        return {
+          throttlers: [
+            {
+              name: AUTH_THROTTLERS.phoneCode,
+              limit: phoneCode.maxAttempts,
+              ttl: phoneCode.windowMs,
+              getTracker: trackByPhone,
+            },
+            {
+              name: AUTH_THROTTLERS.phoneCodeSend,
+              limit: phoneCodeSend.maxAttempts,
+              ttl: phoneCodeSend.windowMs,
+              getTracker: trackByPhone,
+            },
+            {
+              name: AUTH_THROTTLERS.phoneCodeCooldown,
+              limit: PHONE_CODE_COOLDOWN_LIMIT,
+              ttl: authConfigReader.getPhoneCodeCooldownMs(),
+              getTracker: trackByPhone,
+            },
+          ],
+
+          storage: new ThrottlerStorageRedisService(configReader.getRedisUrl()),
+        };
+      },
+    }),
   ],
   exports: [AuthGuard, PermissionGuard, TokenHasher, SESSION_REPOSITORY],
   controllers: [
@@ -90,6 +136,7 @@ import { TwilioService } from "@/auth/infrastructure/service/twilio.service";
     UpdateUserAction,
     DeleteUserAction,
     LoginByMailAction,
+    GetCurrentUserAction,
     LogoutUserAction,
     ForgotPasswordAction,
     FrontendLinkBuilder,
@@ -112,6 +159,8 @@ import { TwilioService } from "@/auth/infrastructure/service/twilio.service";
     PermissionService,
     SendPhoneCodeAction,
     VerifyPhoneCodeAction,
+    RequestPhoneChangeAction,
+    ConfirmPhoneChangeAction,
     PhoneCodeGenerator,
 
     {

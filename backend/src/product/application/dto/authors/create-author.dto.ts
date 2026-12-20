@@ -47,7 +47,7 @@ export class CreateAuthorDto {
     public bornDate: Date;
 
     @IsOptional()
-    public avatar?: any
+    public avatar?: Express.Multer.File;
 
     public withAvatar(file: Express.Multer.File) {
         this.avatar = file

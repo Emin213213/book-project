@@ -1,10 +1,13 @@
 import { getAuthRedirect } from '@/app/router/authRedirect';
 import {useState, type FormEvent} from 'react';
+import {toast} from 'react-hot-toast';
 import {Link, useLocation, useNavigate} from 'react-router-dom';
 import {CodeStep, PhoneStep, usePhoneLogin, useUserStore} from '@/modules/user';
 import Icon from '@/shared/ui/Icon.tsx';
 import styles from '@/shared/ui/AuthForm.module.css';
 import { API_CLIENT } from '@/shared/api/apiClient';
+
+const LOGIN_FAILED_MESSAGE = 'Не удалось войти. Попробуйте ещё раз';
 
 type AuthMethod = 'email' | 'phone';
 
@@ -32,11 +35,9 @@ export default function LoginPage() {
 
             if (success) {
                 navigate(getAuthRedirect(location.search), { replace: true })
-            } else {
-                console.log('Не удалось войти по email и паролю');
             }
-        } catch (e) {
-            console.log(e);
+        } catch {
+            toast.error(LOGIN_FAILED_MESSAGE);
         }
     };
 
@@ -44,15 +45,11 @@ export default function LoginPage() {
         try {
             const { data: result } = await API_CLIENT.get<{ uri: string }>('/auth/oauth/google/uri');
 
-            console.log(result.uri);
-
             window.location.assign(result.uri);
 
             navigate(getAuthRedirect(location.search), { replace: true });
-        } catch (error: unknown) {
-            if (error instanceof Error) {
-                console.error(error.message);
-            }
+        } catch {
+            toast.error(LOGIN_FAILED_MESSAGE);
         }
     }
 
@@ -141,6 +138,7 @@ export default function LoginPage() {
                         code={phoneLogin.code}
                         errorMessage={phoneLogin.errorMessage}
                         isPending={phoneLogin.isPending}
+                        resendSecondsLeft={phoneLogin.resendSecondsLeft}
                         onCodeChange={phoneLogin.changeCode}
                         onSubmit={phoneLogin.verifyCode}
                         onResend={phoneLogin.sendCode}

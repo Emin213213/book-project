@@ -14,7 +14,7 @@ import {Session} from "@/auth/domain/entities/session.entity";
 import {NetworkUser} from "@/auth/domain/value-objects/network-user.vo";
 import {Role} from "@/auth/domain/entities/role.entity";
 import {InvalidUserNameException} from "@/auth/domain/exceptions/user/invalid-user-name.exception";
-import {VerificationEmailTokenException} from "@/auth/domain/exceptions/verification_email_token.exception";
+import {VerificationEmailTokenException} from "@/auth/domain/exceptions/verification-email-token.exception";
 import {EmailVerificationTokenExpiredException} from "@/auth/domain/exceptions/email-verification-token-expired.exception";
 import {PasswordResetTokenExpiredException} from "@/auth/domain/exceptions/password-reset-token-expired.exception";
 
@@ -237,19 +237,18 @@ export class User {
         return true;
     }
 
+    public changePhone(newPhone: string): void {
+        this.phone = newPhone;
+    }
+
 
     public isSuperAdmin(): boolean {
         return this.role.some((role) => role.slug === SUPER_ADMIN_SLUG);
     }
 
 
-    /**
-     * Выдаёт токен сброса пароля. В БД хранится только хеш: сырой токен уходит в письмо,
-     * чтобы утечка таблицы `users` не давала готовых ссылок для сброса чужого пароля.
-     *
-     * @param tokenHash хеш токена (см. `TokenHasher.hash`)
-     * @param ttlMinutes сколько минут ссылка из письма остаётся рабочей
-     */
+
+
     public setPasswordResetToken(
         tokenHash: string,
         ttlMinutes: number = PASSWORD_RESET_TTL_MINUTES,

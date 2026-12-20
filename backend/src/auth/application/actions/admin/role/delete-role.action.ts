@@ -1,4 +1,4 @@
-import {ForbiddenException, Inject, Injectable} from "@nestjs/common";
+import {Inject, Injectable} from "@nestjs/common";
 
 import type {Uuid} from "@/common/domain/value-objects/uuid.vo";
 import {RoleNotFoundException} from "@/auth/domain/exceptions/role/role-not-found.exception";

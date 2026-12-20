@@ -1,8 +1,8 @@
-import { BadRequestException, ForbiddenException } from "@nestjs/common";
-
 import { Uuid } from "@/common/domain/value-objects/uuid.vo";
 import { Permission } from "@/auth/domain/entities/permission.entity";
 import { Role } from "@/auth/domain/entities/role.entity";
+import { SystemRoleDeletionException } from "@/auth/domain/exceptions/role/system-role-deletion.exception";
+import { UnknownPermissionException } from "@/auth/domain/exceptions/role/unknown-permission.exception";
 import type { IPermissionRepository } from "@/auth/domain/repositories/permission.repository.interface";
 import type { IRoleRepository } from "@/auth/domain/repositories/role.repository.interface";
 import { DeleteRoleAction } from "./delete-role.action";
@@ -72,7 +72,7 @@ describe("UpdateRoleAction", () => {
         name: "Editor",
         permissions: ["unknown.update"],
       }),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    ).rejects.toBeInstanceOf(UnknownPermissionException);
     expect(role.name).toBe("Manager");
     expect(roleRepository.update).not.toHaveBeenCalled();
   });
@@ -84,7 +84,7 @@ describe("DeleteRoleAction", () => {
     role.isSystem = true;
     await expect(
       new DeleteRoleAction(roleRepository).handle(ROLE_ID),
-    ).rejects.toBeInstanceOf(ForbiddenException);
+    ).rejects.toBeInstanceOf(SystemRoleDeletionException);
     expect(roleRepository.delete).not.toHaveBeenCalled();
   });
 

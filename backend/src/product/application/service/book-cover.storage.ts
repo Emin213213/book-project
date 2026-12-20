@@ -3,7 +3,6 @@ import {CommonFileStorage} from "@/common/application/services/common.file.stora
 import {Express} from "express";
 import path from "node:path";
 import {ConfigReader} from "@/common/application/services/config.reader";
-import {randomUUID} from "node:crypto";
 import {FileStorageFactory} from "@/common/application/services/file-storage.factory";
 import {FileStorage} from "@/common/domain/enum/file-storage.enum";
 import {AbstractFileStorage} from "@/common/application/services/abstract-file.storage";

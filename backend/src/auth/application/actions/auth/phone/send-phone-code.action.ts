@@ -29,7 +29,7 @@ SendPhoneCodeAction {
   public async handle(context: SendPhoneCodeDto): Promise<void> {
     const phone = this.phoneNumberNormalizer.normalize(context.phone);
 
-    if (phone === undefined) {
+    if (phone === undefined) {                                                   
       throw new InvalidPhoneNumberException();
     }
 

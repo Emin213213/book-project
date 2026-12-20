@@ -6,7 +6,7 @@ import {Email} from "@/auth/domain/value-objects/email.vo";
 
 @Injectable()
 export class LinkedinOauthProvider extends AbstractOauthProvider {
-    async authenticate(code: string): Promise<NetworkUser> {
+    async authenticate(): Promise<NetworkUser> {
         return new NetworkUser(
             '',
             new Email(''),
