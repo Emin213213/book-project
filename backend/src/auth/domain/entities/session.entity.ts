@@ -177,7 +177,6 @@ export class Session {
     }
 
 
-    /** Проверяет, что из этой сессии можно войти под пользователем `target`. */
     public assertCanImpersonate(target: User): void {
         if (this.isImpersonation()) {
             throw new NestedImpersonationForbiddenException();
@@ -194,6 +193,7 @@ export class Session {
         const ownPermissions = new Set(
             this.user.role.flatMap((role) => role.permissions.map((permission) => permission.getSlug())),
         );
+
         const hasExtraPermission = target.role
             .flatMap((role) => role.permissions)
             .some((permission) => !ownPermissions.has(permission.getSlug()));
