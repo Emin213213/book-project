@@ -191,12 +191,12 @@ export class Session {
             throw new SuperAdminImpersonationForbiddenException();
         }
 
-        const ownPermissions = new Set(
-            this.user.role.flatMap((role) => role.permissions.map((permission) => permission.getSlug())),
-        );
+        const ownPermissions = this.user.role
+            .flatMap((role) => role.permissions)
+            .map((permission) => permission.getSlug());
         const hasExtraPermission = target.role
             .flatMap((role) => role.permissions)
-            .some((permission) => !ownPermissions.has(permission.getSlug()));
+            .some((permission) => !ownPermissions.includes(permission.getSlug()));
 
         if (hasExtraPermission) {
             throw new ImpersonationPrivilegeEscalationException();
