@@ -12,6 +12,8 @@ const DEFAULT_REFRESH_TOKEN_TTL_MS = 86_400_000;
 const DEFAULT_REMEMBER_ME_REFRESH_TOKEN_TTL_MS = 2_592_000_000;
 const DEFAULT_ADMIN_REFRESH_TOKEN_TTL_MS = 28_800_000;
 
+const IMPERSONATION_TTL_MS = 15 * 60 * 1000;
+
 const DEFAULT_PHONE_REGIONS = ['UA', 'PL', 'US', 'GB'] as const satisfies readonly CountryCode[];
 
 const DEFAULT_PHONE_CODE_MAX_ATTEMPTS = 5;
@@ -111,4 +113,7 @@ export const authConfig = registerAs('auth', () => ({
             DEFAULT_PHONE_CODE_COOLDOWN_MS,
         ),
     },
+    impersonation: {
+        ttl: readTokenTtl('IMPERSONATION_TTL_MS', IMPERSONATION_TTL_MS)
+    }
 }));

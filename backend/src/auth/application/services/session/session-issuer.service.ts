@@ -6,6 +6,7 @@ import {User} from "@/auth/domain/entities/user.entity";
 import {Inject, Injectable} from "@nestjs/common";
 import {AuthConfigReader} from "@/auth/application/services/auth-config.reader";
 import {IssuedTokens} from "@/auth/domain/value-objects/issued-tokens";
+import {IssuedImpersonation} from "@/auth/domain/value-objects/issued-impersonation";
 import type { RequestContext } from "@/auth/application/input/request-context";
 
 
@@ -51,6 +52,28 @@ export class SessionIssuer {
     }
 
 
+
+    /** Выдаёт короткую сессию, в которой `admin` действует от имени `target`. */
+    public async issueImpersonation(
+        admin: User,
+        target: User,
+        requestContext: RequestContext,
+    ): Promise<IssuedImpersonation> {
+        const accessToken = this.tokenHasher.generate();
+
+        const session = Session.createImpersonation(
+            Uuid.generate(),
+            admin,
+            target,
+            this.tokenHasher.hash(accessToken),
+            Session.resolveTokenLifetime(this.config.impersonationTtlMs()),
+        );
+
+        session.rememberClient(requestContext.ip, requestContext.userAgent ?? null);
+        await this.sessions.save(session);
+
+        return new IssuedImpersonation(accessToken, session);
+    }
 
     /** Заменяет токены и сохраняет сессию через репозиторий вызывающей транзакции. */
     public async rotate(

@@ -63,4 +63,8 @@ export class AuthConfigReader {
     public getTwilioPhoneNumber(): string {
         return this.config.twilio.phoneNumber;
     }
+
+    public  impersonationTtlMs():number {
+        return  this.config.impersonation.ttl
+    }
 }
