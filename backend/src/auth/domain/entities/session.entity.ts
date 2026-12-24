@@ -167,6 +167,12 @@ export class Session {
     }
 
 
+    /** Проверяет, что из этой сессии можно войти под пользователем `target`. */
+    public assertCanImpersonate(target: User): void {
+        // TODO: проверить четыре правила имперсонации; пока метод пропускает всех
+    }
+
+
     public revoke(): void {
         this.revokedAt = new Date();
     }
