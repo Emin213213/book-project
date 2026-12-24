@@ -1,6 +1,18 @@
 import {Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, UpdateDateColumn} from "typeorm";
 import {Uuid} from "@/common/domain/value-objects/uuid.vo";
 import {User} from "@/auth/domain/entities/user.entity";
+import {
+    ImpersonationPrivilegeEscalationException
+} from "@/auth/domain/exceptions/impersonation/impersonation-privilege-escalation.exception";
+import {
+    NestedImpersonationForbiddenException
+} from "@/auth/domain/exceptions/impersonation/nested-impersonation-forbidden.exception";
+import {
+    SelfImpersonationForbiddenException
+} from "@/auth/domain/exceptions/impersonation/self-impersonation-forbidden.exception";
+import {
+    SuperAdminImpersonationForbiddenException
+} from "@/auth/domain/exceptions/impersonation/super-admin-impersonation-forbidden.exception";
 
 @Entity({name: 'session'})
 export class Session {
@@ -34,12 +46,7 @@ export class Session {
     })
     userId: string;
 
-    /**
-     * Админ, который вошёл под пользователем `user`; `null` у обычной сессии.
-     *
-     * CASCADE, а не SET NULL: иначе после удаления админа его сессия
-     * стала бы неотличима от обычной сессии пользователя.
-     */
+
     @ManyToOne(() => User, {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
@@ -50,7 +57,7 @@ export class Session {
     })
     actor: User | null
 
-    @Index('UQ_session_refresh_token_hash', { unique: true })
+    @Index('UQ_session_refresh_token_hash', {unique: true})
     @Column({
         name: 'refresh_token_hash',
         type: 'char',
@@ -100,10 +107,10 @@ export class Session {
 
 
     @Column({
-        type:'boolean',
-        name:"remember_me"
+        type: 'boolean',
+        name: "remember_me"
     })
-  private  rememberMe:boolean = false
+    private rememberMe: boolean = false
 
     @Column({
         name: 'access_token',
@@ -161,15 +168,39 @@ export class Session {
     }
 
 
-
     public static resolveTokenLifetime(expireAt: number) {
         return new Date(Date.now() + expireAt)
+    }
+
+    public isImpersonation(): boolean {
+        return !!this.actor;
     }
 
 
     /** Проверяет, что из этой сессии можно войти под пользователем `target`. */
     public assertCanImpersonate(target: User): void {
-        // TODO: проверить четыре правила имперсонации; пока метод пропускает всех
+        if (this.isImpersonation()) {
+            throw new NestedImpersonationForbiddenException();
+        }
+
+        if (target.id === this.user.id) {
+            throw new SelfImpersonationForbiddenException();
+        }
+
+        if (target.isSuperAdmin()) {
+            throw new SuperAdminImpersonationForbiddenException();
+        }
+
+        const ownPermissions = new Set(
+            this.user.role.flatMap((role) => role.permissions.map((permission) => permission.getSlug())),
+        );
+        const hasExtraPermission = target.role
+            .flatMap((role) => role.permissions)
+            .some((permission) => !ownPermissions.has(permission.getSlug()));
+
+        if (hasExtraPermission) {
+            throw new ImpersonationPrivilegeEscalationException();
+        }
     }
 
 
@@ -186,6 +217,7 @@ export class Session {
         this.ip = ip;
         this.userAgent = userAgent;
     }
+
     // =
     public rotateRefreshToken(newRefreshTokenHash: string): void {
         this.previousRefreshTokenHash = this.refreshTokenHash;
