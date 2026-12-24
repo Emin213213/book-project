@@ -22,6 +22,13 @@ export class UserRepository implements IUserRepository {
         });
     }
 
+    public findByIdWithPermissions(userId: Uuid): Promise<User | null> {
+        return this.repository.findOne({
+            where: {id: userId.toString()},
+            relations: {role: {permissions: true}},
+        });
+    }
+
     public findByPhone(phone: string): Promise<User | null> {
         return this.repository.findOne({
             where: {phone},

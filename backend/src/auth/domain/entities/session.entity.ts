@@ -167,6 +167,19 @@ export class Session {
         return session
     }
 
+    public static  createImpersonation(
+        id: Uuid,
+        admin: User,
+        target: User,
+        accessToken: string,
+        sessionValidUntil: Date,
+    ):Session {
+        const session = Session.create(id, target, accessToken, sessionValidUntil);
+        session.actor = admin
+
+        return session;
+    };
+
 
     public static resolveTokenLifetime(expireAt: number) {
         return new Date(Date.now() + expireAt)
@@ -218,7 +231,7 @@ export class Session {
         this.userAgent = userAgent;
     }
 
-    // =
+
     public rotateRefreshToken(newRefreshTokenHash: string): void {
         this.previousRefreshTokenHash = this.refreshTokenHash;
         this.refreshTokenHash = newRefreshTokenHash;

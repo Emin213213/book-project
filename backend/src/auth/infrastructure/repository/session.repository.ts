@@ -36,7 +36,18 @@ export class SessionRepository implements ISessionRepository {
         accessTokenValidUntil: MoreThan(new Date()),
         revokedAt: IsNull(),
       },
-      relations: ['user', 'user.role', 'user.role.permissions'],
+      relations: ['user', 'user.role', 'user.role.permissions', 'actor'],
+    });
+  }
+
+  async findActiveById(sessionId: Uuid): Promise<Session | null> {
+    return this.repository.findOne({
+      where: {
+        id: sessionId,
+        accessTokenValidUntil: MoreThan(new Date()),
+        revokedAt: IsNull(),
+      },
+      relations: ['user', 'user.role', 'user.role.permissions', 'actor'],
     });
   }
 

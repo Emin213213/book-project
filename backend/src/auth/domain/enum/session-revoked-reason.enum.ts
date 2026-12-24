@@ -7,4 +7,6 @@ export enum SessionRevokedReason {
     TOKEN_REUSE = 'token_reuse',
     ADMIN_TERMINATED = 'admin_terminated',
     DELETED = 'deleted',
+
+    IMPERSONATION_ENDED = 'impersonation_ended',
 }
