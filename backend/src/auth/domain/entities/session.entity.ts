@@ -34,6 +34,21 @@ export class Session {
     })
     userId: string;
 
+    /**
+     * Админ, который вошёл под пользователем `user`; `null` у обычной сессии.
+     *
+     * CASCADE, а не SET NULL: иначе после удаления админа его сессия
+     * стала бы неотличима от обычной сессии пользователя.
+     */
+    @ManyToOne(() => User, {
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        nullable: true
+    })
+    @JoinColumn({
+        name: 'actor_id'
+    })
+    actor: User | null
 
     @Index('UQ_session_refresh_token_hash', { unique: true })
     @Column({
@@ -138,6 +153,7 @@ export class Session {
         const session = new Session()
         session.id = id
         session.user = user
+        session.actor = null
         session.accessToken = accessToken;
         session.accessTokenValidUntil = sessionValidUntil;
 
