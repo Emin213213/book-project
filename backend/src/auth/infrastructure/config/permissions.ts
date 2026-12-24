@@ -101,4 +101,10 @@ export default [
         group: PermissionGroup.PERMISSIONS_MANAGEMENT,
         roles: [DefaultAdminRoleName.SUPER_ADMIN, DefaultAdminRoleName.ADMIN],
     },
+    {
+        name: Permissions.IMPERSONATE_USERS,
+        description: "Impersonate Users",
+        group: PermissionGroup.IMPERSONATION,
+        roles: [DefaultAdminRoleName.SUPER_ADMIN, DefaultAdminRoleName.ADMIN],
+    },
 ];
