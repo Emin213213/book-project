@@ -1,3 +1,4 @@
+import {Type} from "class-transformer";
 import {IsInt, Min} from "class-validator";
 import {ApiPropertyOptional} from "@nestjs/swagger";
 
@@ -17,7 +18,7 @@ GET /admin/categories?page=2&per_page=15
         minimum: 1,
         type: Number,
     })
-    // @Type(() => Number)
+    @Type(() => Number)
     @IsInt()
     @Min(1)
     page:number = 1
@@ -36,7 +37,7 @@ const result = await response.json();
         minimum: 5,
         type: Number,
     })
-    // @Type(() => Number)
+    @Type(() => Number)
     @IsInt()
     @Min(5)
     per_page:number = 15

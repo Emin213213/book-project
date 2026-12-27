@@ -4,32 +4,37 @@
 }
 
 /* ---------- Row ---------- */
-.rowWrap {
-  position: relative;
-}
-
 .row {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 11px 16px 11px 12px;
   border-bottom: 1px solid var(--border);
-  cursor: grab;
   transition: background 0.12s ease;
   user-select: none;
   position: relative;
-}
-
-.rowWrap:last-child .row {
-  border-bottom: none;
 }
 
 .row:hover {
   background: #F9FAFB;
 }
 
-.row:active {
+.rowDraggable {
+  cursor: grab;
+}
+
+.rowDraggable:active {
   cursor: grabbing;
+}
+
+.rowDragged {
+  opacity: 0.4;
+}
+
+.rowDropTarget,
+.rowDropTarget:hover {
+  background: rgba(99, 102, 241, 0.1);
+  box-shadow: inset 0 0 0 2px #6366F1;
 }
 
 /* ---------- Drag handle ---------- */
@@ -71,18 +76,10 @@
 }
 
 /* ---------- Content ---------- */
-.rowContent {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
-
 .rowInfo {
   display: flex;
   align-items: center;
+  flex: 1;
   gap: 10px;
   min-width: 0;
 }
@@ -107,13 +104,6 @@
   white-space: nowrap;
 }
 
-.rowCount {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
 /* ---------- Actions ---------- */
 .rowActions {
   display: flex;
@@ -123,7 +113,8 @@
   transition: opacity 0.12s ease;
 }
 
-.row:hover .rowActions {
+.row:hover .rowActions,
+.row:focus-within .rowActions {
   opacity: 1;
 }
 
@@ -155,31 +146,21 @@
   color: #EF4444;
 }
 
-/* ---------- Drop indicator ---------- */
-.dropLine {
-  display: flex;
-  align-items: center;
-  height: 2px;
-  position: relative;
-  z-index: 5;
-  pointer-events: none;
+/* ---------- Root drop zone ---------- */
+.rootDrop {
+  margin: 12px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
-.dropDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #6366F1;
-  flex-shrink: 0;
-  margin-left: -4px;
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
-}
-
-.dropBar {
-  flex: 1;
-  height: 2px;
-  background: #6366F1;
-  margin-right: 16px;
+.rootDropActive {
+  border-color: #6366F1;
+  background: rgba(99, 102, 241, 0.1);
+  color: #6366F1;
 }
 
 /* ---------- Empty ---------- */

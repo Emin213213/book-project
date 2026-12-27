@@ -1,7 +1,17 @@
+import {createKeyv} from '@keyv/redis';
 import {DataSource} from 'typeorm';
 
-export const seedId = (value: number): string =>
-    `00000000-0000-4000-8000-${value.toString().padStart(12, '0')}`;
+import {CATEGORY_TREE_CACHE_KEY} from '@/product/application/service/category-tree.cache';
+
+/** Сидери пишуть у базу в обхід застосунку, тож кеш дерева скидають самі, як `CacheService`. */
+export async function forgetCategoryTreeCache(): Promise<void> {
+    const store = createKeyv(process.env.REDIS_URL ?? 'redis://localhost:6379');
+    try {
+        await store.delete(CATEGORY_TREE_CACHE_KEY);
+    } finally {
+        await store.disconnect();
+    }
+}
 
 export async function withSeedDataSource(
     dataSource: DataSource,

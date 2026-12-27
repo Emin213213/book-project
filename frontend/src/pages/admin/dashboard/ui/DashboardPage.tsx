@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useBooksQuery } from '@/modules/book';
 import { useAuthorsStore } from '@/modules/author';
-import { useCategoriesStore } from '@/modules/category';
+import { ACCESS_PERMISSION, useAccess } from '@/modules/access';
+import { flattenCategoryTree, useCategoryTreeQuery } from '@/modules/category';
 import { useOrdersStore } from '@/modules/order';
 import AdminHeader from '@/shared/ui/admin-header/AdminHeader.tsx';
 import AdminCard from '@/shared/ui/admin-card/AdminCard.tsx';
@@ -29,14 +30,14 @@ export default function DashboardPage() {
   const books = booksQuery.books;
   const total = booksQuery.total;
   const { authors, fetchAuthors } = useAuthorsStore();
-  const { categories, fetchCategories } = useCategoriesStore();
+  const { canAccess } = useAccess();
+  const categoryTreeQuery = useCategoryTreeQuery(canAccess(ACCESS_PERMISSION.VIEW_CATEGORIES));
   const { orders, fetchOrders } = useOrdersStore();
 
   useEffect(() => {
     fetchAuthors();
-    fetchCategories();
     fetchOrders();
-  }, [fetchAuthors, fetchCategories, fetchOrders]);
+  }, [fetchAuthors, fetchOrders]);
 
   return (
     <>
@@ -62,7 +63,9 @@ export default function DashboardPage() {
             <Icon name="category" />
           </div>
           <div>
-            <div className={styles.statValue}>{categories.length}</div>
+            <div className={styles.statValue}>
+              {categoryTreeQuery.data ? flattenCategoryTree(categoryTreeQuery.data).length : '—'}
+            </div>
             <div className={styles.statLabel}>Категорий</div>
           </div>
         </div>

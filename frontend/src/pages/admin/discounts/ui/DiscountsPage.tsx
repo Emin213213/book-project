@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useDiscountsStore } from '@/modules/discount';
-import { useCategoriesStore } from '@/modules/category';
+import { ACCESS_PERMISSION, useAccess } from '@/modules/access';
+import { flattenCategoryTree, useCategoryTreeQuery } from '@/modules/category';
 import type { Discount } from '@/modules/discount';
 import AdminHeader from '@/shared/ui/admin-header/AdminHeader.tsx';
 import AdminCard from '@/shared/ui/admin-card/AdminCard.tsx';
@@ -24,12 +25,13 @@ const emptyForm: Omit<Discount, 'id' | 'usedCount'> = {
 
 export default function DiscountsPage() {
   const { discounts, fetchDiscounts, addDiscount, editDiscount, removeDiscount } = useDiscountsStore();
-  const { categories, fetchCategories } = useCategoriesStore();
+  const { canAccess } = useAccess();
+  const categoryTreeQuery = useCategoryTreeQuery(canAccess(ACCESS_PERMISSION.VIEW_CATEGORIES));
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<Discount | null>(null);
   const [form, setForm] = useState(emptyForm);
 
-  useEffect(() => { fetchDiscounts(); fetchCategories(); }, [fetchDiscounts, fetchCategories]);
+  useEffect(() => { fetchDiscounts(); }, [fetchDiscounts]);
 
   const openAdd = () => { setForm(emptyForm); setShowAdd(true); };
   const openEdit = (d: Discount) => {
@@ -56,7 +58,13 @@ export default function DiscountsPage() {
   const setField = (key: string, val: unknown) => setForm(f => ({ ...f, [key]: val }));
 
   const isExpired = (d: Discount) => new Date() > new Date(d.endsAt);
-  const categoryOptions = [{ value: '', label: 'Усі категорії' }, ...categories.map(c => ({ value: c.id, label: c.name }))];
+  const categoryOptions = [
+    { value: '', label: 'Усі категорії' },
+    ...flattenCategoryTree(categoryTreeQuery.data ?? []).map(({ category, ancestorIds }) => ({
+      value: category.id,
+      label: `${'— '.repeat(ancestorIds.length)}${category.title}`,
+    })),
+  ];
   const typeOptions = [{ value: 'percent', label: 'Відсоток (%)' }, { value: 'fixed', label: 'Фіксована (₴)' }];
 
   const renderForm = (onSubmit: (e: FormEvent) => void, label: string) => (
@@ -73,7 +81,7 @@ export default function DiscountsPage() {
         <div className={styles.fg}><label className={styles.fl}>Макс. використань</label>
           <input className={styles.fi} type="number" value={form.maxUses} onChange={e => setField('maxUses', Number(e.target.value))} placeholder="0 = безлімітно" /></div>
         <div className={styles.fg}><label className={styles.fl}>Категорія</label>
-          <CustomSelect options={categoryOptions} value={form.categoryId ?? ''} onChange={v => setField('categoryId', v === '' ? null : Number(v))} placeholder="Усі" /></div>
+          <CustomSelect options={categoryOptions} value={form.categoryId ?? ''} onChange={v => setField('categoryId', v === '' ? null : String(v))} placeholder="Усі" /></div>
         <div className={styles.fg}><label className={styles.fl}>Початок <span className={styles.req}>*</span></label>
           <input className={styles.fi} type="date" value={form.startsAt} onChange={e => setField('startsAt', e.target.value)} required /></div>
         <div className={styles.fg}><label className={styles.fl}>Закінчення <span className={styles.req}>*</span></label>

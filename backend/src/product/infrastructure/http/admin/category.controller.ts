@@ -32,6 +32,9 @@ import {
     ApiTags,
 } from "@nestjs/swagger";
 import {Locale} from "@/product/domain/enum/locale.enum";
+import {FindCategoryAction} from "@/product/application/actions/category/find-category.action";
+import {GetCategoryTreeAction} from "@/product/application/actions/category/get-category-tree.action";
+import {CategoryTreeResource} from "@/product/infrastructure/http/admin/resources/category-tree.resource";
 import {ListAllCategoriesAction} from "@/product/application/actions/category/list-all-categories.action";
 import {ListAllDto} from "@/product/application/dto/category/list-all.dto";
 import {
@@ -49,6 +52,8 @@ export class CategoryController {
   constructor(
     @Inject() private readonly createCategoryAction: CreateCategoryAction,
     @Inject() private readonly listAllCategoryAction: ListAllCategoriesAction,
+    @Inject() private readonly findCategoryAction: FindCategoryAction,
+    @Inject() private readonly getCategoryTreeAction: GetCategoryTreeAction,
     @Inject() private readonly updateCategoryAction: UpdateCategoryAction,
     @Inject() private readonly deleteCategoryAction: DeleteCategoryAction,
   ) {}
@@ -114,6 +119,45 @@ export class CategoryController {
     );
   }
 
+  // Должен стоять выше `:slug`, иначе Nest примет "tree" за slug категории.
+  @Get("tree")
+  @REQUIRED_PERMISSIONS([Permissions.VIEW_CATEGORIES])
+  @ApiOperation({
+    operationId: "category.book.tree",
+    summary: "Category - tree",
+    description: `Returns every category as a nested tree, without pagination.
+
+To move a branch, send \`PATCH /admin/categories/{slug}\` with the new \`parentId\`,
+or \`null\` to make it a root. Its subcategories move together with it.`,
+  })
+  @ApiOkResponse({ type: CategoryTreeResource, isArray: true })
+  public async tree() {
+    const rows = await this.getCategoryTreeAction.handle();
+    return CategoryTreeResource.fromRows(rows);
+  }
+
+  @Get(":slug")
+  @REQUIRED_PERMISSIONS([Permissions.VIEW_CATEGORIES])
+  @ApiOperation({
+    operationId: "category.book.findOne",
+    summary: "Category - find one",
+    description: "Returns a single category by its unique slug.",
+  })
+  @ApiParam({
+    name: "slug",
+    type: String,
+    example: "science-fiction",
+    description: "Unique slug of the category.",
+  })
+  @ApiOkResponse({ type: CategoryResource })
+  @ApiBadRequestResponse({
+    description: "The category does not exist (`CATEGORY_NOT_EXIST`).",
+  })
+  public async findOne(@Param("slug") slug: string) {
+    const category = await this.findCategoryAction.handle(slug);
+    return CategoryResource.make(category);
+  }
+
   @Post()
   @REQUIRED_PERMISSIONS([Permissions.CREATE_CATEGORIES])
   @HttpCode(201)
@@ -149,8 +193,8 @@ export class CategoryController {
 > \`\`\`json
 > {
 >   "statusCode": 400,
->   "errorCode": "BOOK_ALREADY_EXIST",
->   "message": "Book already exist"
+>   "errorCode": "CATEGORY_ALREADY_EXIST",
+>   "message": "Category already exist"
 > }
 > \`\`\`
 
@@ -304,7 +348,7 @@ export class CategoryController {
   @ApiOkResponse({
     description:
       "The category was updated successfully and the latest version has been returned.",
-    type: UpdateCategoryDto,
+    type: CategoryResource,
   })
   @ApiBadRequestResponse({
     description: `
@@ -363,7 +407,8 @@ export class CategoryController {
     @Param("slug") slug: string,
     @Body() context: UpdateCategoryDto,
   ) {
-    await this.updateCategoryAction.handle(context, slug);
+    const category = await this.updateCategoryAction.handle(context, slug);
+    return CategoryResource.make(category);
   }
 
   @Delete(":slug")

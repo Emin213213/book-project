@@ -5,7 +5,8 @@ import {ApiProperty} from "@nestjs/swagger";
 export class CategoryResource{
   @ApiProperty({
     description:'id',
-    type:"number"
+    type:"string",
+    format:'uuid'
   })
   id: string;
   @ApiProperty({
@@ -19,6 +20,14 @@ export class CategoryResource{
     example:'igra prestolov'
   })
   slug:string
+
+  @ApiProperty({
+    description: 'Parent category id, null for a root category',
+    type: 'string',
+    format: 'uuid',
+    nullable: true,
+  })
+  parentId: string | null;
 
   @ApiProperty({
     description:' createdAt',
@@ -39,6 +48,7 @@ export class CategoryResource{
     resource.id = category.id.value;
     resource.title = category.title;
     resource.slug = category.slug
+    resource.parentId = category.parent?.id.value ?? null;
     resource.createdAt = category.created_at;
     resource.updatedAt = category.updated_at;
     return resource;

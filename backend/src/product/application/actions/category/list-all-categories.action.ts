@@ -20,7 +20,10 @@ export class ListAllCategoriesAction {
 
           const offset = (context.page - 1) * context.per_page
 
+          // Без сортировки MySQL не гарантирует порядок, и страницы могли бы пересекаться.
           return qb
+              .orderBy("category.title", "ASC")
+              .addOrderBy("category.idValue", "ASC")
               .skip(offset)
               .take(context.per_page)
               .getManyAndCount()

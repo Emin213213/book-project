@@ -6,7 +6,7 @@ export interface Discount {
   minOrder: number;
   maxUses: number;
   usedCount: number;
-  categoryId: number | null;
+  categoryId: string | null;
   active: boolean;
   startsAt: string;
   endsAt: string;

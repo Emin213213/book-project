@@ -1,0 +1,565 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "book-project.generator",
+  "resources": [
+    {
+      "_id": "wrk_41dabae7b9269b285d97d343",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Book Shop · Catalog",
+      "description": "Admin side of books, authors and categories (backend `src/product`). Every request requires `token`.\n\nRun **Session → Login** first: it saves `token` for the rest of the collection.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_687bc9bb0d5dec8a4e0ee614",
+      "_type": "environment",
+      "parentId": "wrk_41dabae7b9269b285d97d343",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8000/api/v1",
+        "token": ""
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "token"
+        ]
+      },
+      "isPrivate": false,
+      "metaSortKey": 0
+    },
+    {
+      "_id": "env_9d29e200da59fefbcc9a1f1d",
+      "_type": "environment",
+      "parentId": "env_687bc9bb0d5dec8a4e0ee614",
+      "name": "Local",
+      "data": {
+        "base_url": "http://localhost:8000/api/v1"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url"
+        ]
+      },
+      "color": "#7d69cb",
+      "isPrivate": false,
+      "metaSortKey": 1
+    },
+    {
+      "_id": "fld_4e367188c935a602ce13bb27",
+      "_type": "request_group",
+      "parentId": "wrk_41dabae7b9269b285d97d343",
+      "name": "Session",
+      "description": "Environments are not shared between collections, so this collection signs in on its own.",
+      "environment": {},
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_90977b15f69e08cf18c5d3b0",
+      "_type": "request",
+      "parentId": "fld_4e367188c935a602ce13bb27",
+      "name": "Login",
+      "description": "Saves `accessToken` from the response into `token` automatically.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "metaSortKey": 0,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"secret123\",\n  \"rememberMe\": false\n}"
+      },
+      "authentication": {},
+      "afterResponseScript": "// Saves the access token for every other request of this collection.\nif (insomnia.response.code >= 200 && insomnia.response.code < 300) {\n  insomnia.environment.set(\"token\", insomnia.response.json().accessToken);\n}\n"
+    },
+    {
+      "_id": "fld_da28f49cd249340e6ee98780",
+      "_type": "request_group",
+      "parentId": "wrk_41dabae7b9269b285d97d343",
+      "name": "Categories",
+      "description": "Categories form a tree through `parentId`.",
+      "environment": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_e091dce074cfae1e35d62aa1",
+      "_type": "request",
+      "parentId": "fld_da28f49cd249340e6ee98780",
+      "name": "Get category tree",
+      "description": "Every category nested, no pagination.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/book/admin/categories/tree",
+      "metaSortKey": 0,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_852b681e02087c69c7e3ef32",
+      "_type": "request",
+      "parentId": "fld_da28f49cd249340e6ee98780",
+      "name": "List categories",
+      "description": "`per_page` is at least 5.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/book/admin/categories",
+      "metaSortKey": 1,
+      "parameters": [
+        {
+          "name": "page",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "per_page",
+          "value": "15",
+          "disabled": false
+        }
+      ],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_67e33d2185f07db722e2a933",
+      "_type": "request",
+      "parentId": "fld_da28f49cd249340e6ee98780",
+      "name": "Get category",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/book/admin/categories/fiction",
+      "metaSortKey": 2,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_6a9d209585283e2e8e3561f1",
+      "_type": "request",
+      "parentId": "fld_da28f49cd249340e6ee98780",
+      "name": "Create category",
+      "description": "Omit `parentId` or send `null` for a root category.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/book/admin/categories",
+      "metaSortKey": 3,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"Fiction\",\n  \"slug\": \"fiction\",\n  \"parentId\": null\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_5959ce1e7ef41aae0af0a8e4",
+      "_type": "request",
+      "parentId": "fld_da28f49cd249340e6ee98780",
+      "name": "Update category",
+      "description": "Send only the fields to change.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/book/admin/categories/fiction",
+      "metaSortKey": 4,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"Fiction\",\n  \"slug\": \"fiction\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_74d3e6b22e6295dead963232",
+      "_type": "request",
+      "parentId": "fld_da28f49cd249340e6ee98780",
+      "name": "Move category",
+      "description": "Moves the category with all its subcategories. Put the new parent id in `parentId`, or `null` to make it a root.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/book/admin/categories/fiction",
+      "metaSortKey": 5,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"parentId\": \"00000000-0000-0000-0000-000000000000\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_4dc4569436fbdd699a5ebf9b",
+      "_type": "request",
+      "parentId": "fld_da28f49cd249340e6ee98780",
+      "name": "Delete category",
+      "description": "Refused while the category has subcategories, products or books.",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/book/admin/categories/fiction",
+      "metaSortKey": 6,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "fld_720754eb6eed7c84b19cfdcc",
+      "_type": "request_group",
+      "parentId": "wrk_41dabae7b9269b285d97d343",
+      "name": "Books",
+      "description": "Create and update use multipart/form-data because of the cover file.",
+      "environment": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_254ad55e48463d88f7aa9333",
+      "_type": "request",
+      "parentId": "fld_720754eb6eed7c84b19cfdcc",
+      "name": "List books",
+      "description": "Enable the filters you need.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/book/admin/books",
+      "metaSortKey": 0,
+      "parameters": [
+        {
+          "name": "page",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "per_page",
+          "value": "15",
+          "disabled": false
+        },
+        {
+          "name": "title",
+          "value": "1984",
+          "disabled": true
+        },
+        {
+          "name": "authorSlug",
+          "value": "george-orwell",
+          "disabled": true
+        },
+        {
+          "name": "categorySlug",
+          "value": "fiction",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_372beea0fb7da89645263929",
+      "_type": "request",
+      "parentId": "fld_720754eb6eed7c84b19cfdcc",
+      "name": "Get book",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/book/admin/books/1984",
+      "metaSortKey": 1,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_65110f3d75e9494f6bb9cc45",
+      "_type": "request",
+      "parentId": "fld_720754eb6eed7c84b19cfdcc",
+      "name": "Create book",
+      "description": "Add one `authorIds` row per author. Pick a file for `cover` or disable it.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/book/admin/books",
+      "metaSortKey": 2,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "title",
+            "value": "1984"
+          },
+          {
+            "name": "slug",
+            "value": "1984"
+          },
+          {
+            "name": "isbn",
+            "value": "978-0-452-28423-4"
+          },
+          {
+            "name": "categoryId",
+            "value": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "name": "authorIds",
+            "value": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "name": "price",
+            "value": "299"
+          },
+          {
+            "name": "year",
+            "value": "1949"
+          },
+          {
+            "name": "pages",
+            "value": "328"
+          },
+          {
+            "name": "description",
+            "value": "A dystopian novel about surveillance."
+          },
+          {
+            "name": "quantity",
+            "value": "20"
+          },
+          {
+            "name": "cover",
+            "type": "file",
+            "fileName": ""
+          }
+        ]
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_5a508457ad0e0d7c3c3a6a98",
+      "_type": "request",
+      "parentId": "fld_720754eb6eed7c84b19cfdcc",
+      "name": "Update book",
+      "description": "Send only the fields to change.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/book/admin/books/1984",
+      "metaSortKey": 3,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "price",
+            "value": "349"
+          },
+          {
+            "name": "quantity",
+            "value": "15"
+          },
+          {
+            "name": "cover",
+            "type": "file",
+            "fileName": ""
+          }
+        ]
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_36264745a1134c3869787037",
+      "_type": "request",
+      "parentId": "fld_720754eb6eed7c84b19cfdcc",
+      "name": "Delete book",
+      "description": "",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/book/admin/books/1984",
+      "metaSortKey": 4,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "fld_d0d358f08fac2a0aa457285c",
+      "_type": "request_group",
+      "parentId": "wrk_41dabae7b9269b285d97d343",
+      "name": "Authors",
+      "description": "Create uses multipart/form-data because of the avatar file.",
+      "environment": {},
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_59a2bd227d989c11ca87113d",
+      "_type": "request",
+      "parentId": "fld_d0d358f08fac2a0aa457285c",
+      "name": "List authors",
+      "description": "`per_page` is at least 5.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/book/admin/authors",
+      "metaSortKey": 0,
+      "parameters": [
+        {
+          "name": "page",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "per_page",
+          "value": "25",
+          "disabled": false
+        }
+      ],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_b783a54728f32a6ac5ba714b",
+      "_type": "request",
+      "parentId": "fld_d0d358f08fac2a0aa457285c",
+      "name": "Create author",
+      "description": "Pick a file for `avatar` or disable it.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/book/admin/authors/create",
+      "metaSortKey": 1,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "firstName",
+            "value": "George"
+          },
+          {
+            "name": "lastName",
+            "value": "Orwell"
+          },
+          {
+            "name": "slug",
+            "value": "george-orwell"
+          },
+          {
+            "name": "bornDate",
+            "value": "1903-06-25"
+          },
+          {
+            "name": "avatar",
+            "type": "file",
+            "fileName": ""
+          }
+        ]
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_2f492fa7a36d8c12a783363d",
+      "_type": "request",
+      "parentId": "fld_d0d358f08fac2a0aa457285c",
+      "name": "Update author",
+      "description": "Send only the fields to change.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/book/admin/authors/george-orwell",
+      "metaSortKey": 2,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"firstName\": \"George\",\n  \"lastName\": \"Orwell\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    }
+  ]
+}
