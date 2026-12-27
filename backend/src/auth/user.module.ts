@@ -29,6 +29,7 @@ import { CreateRoleAction } from "@/auth/application/actions/admin/role/create-r
 import { DeleteRoleAction } from "@/auth/application/actions/admin/role/delete-role.action";
 import { GetByIdAction } from "@/auth/application/actions/admin/role/get-by-id.action";
 import { FindAllRoleAction } from "@/auth/application/actions/admin/role/find-all-role.action";
+import { StartImpersonationAction } from "@/auth/application/actions/admin/impersonation/start-impersonation.action";
 import { AssignUserRoleAction } from "@/auth/application/actions/admin/user/assign-user-role.action";
 import { RemoveUserRoleAction } from "@/auth/application/actions/admin/user/remove-user-role.action";
 import { UpdateRoleAction } from "@/auth/application/actions/admin/role/update-role.action";
@@ -52,6 +53,7 @@ import { authConfig } from "@/auth/infrastructure/config/auth.config";
 import { AUTH_THROTTLERS } from "@/auth/infrastructure/config/auth-throttlers";
 import { ConfigReader } from "@/common/application/services/config.reader";
 import { AdminUserController } from "@/auth/infrastructure/http/admin/admin-user.controller";
+import { ImpersonationController } from "@/auth/infrastructure/http/admin/impersonation.controller";
 import { PermissionController } from "@/auth/infrastructure/http/admin/permission.controller";
 import { RoleController } from "@/auth/infrastructure/http/admin/role.controller";
 import { CurrentAccessController } from "./infrastructure/http/customer/current-access.controller";
@@ -68,7 +70,7 @@ import { PHONE_NUMBER_NORMALIZER } from "@/auth/domain/contracts/phone-number-no
 import { SMS_SENDER } from "@/auth/domain/contracts/sms-sender.interface";
 import { LibPhoneNumberNormalizer } from "@/auth/infrastructure/service/lib-phone-number.normalizer";
 import { TwilioService } from "@/auth/infrastructure/service/twilio.service";
-import { createPhoneTracker } from "@/auth/infrastructure/http/throttler-trackers";
+import {createPhoneTracker} from "@/auth/infrastructure/http/throttling/phone.tracker";
 
 const PHONE_CODE_COOLDOWN_LIMIT = 1;
 
@@ -120,6 +122,7 @@ const PHONE_CODE_COOLDOWN_LIMIT = 1;
     RoleController,
     PermissionController,
     AdminUserController,
+    ImpersonationController,
   ],
   providers: [
     AuthConfigReader,
@@ -135,6 +138,7 @@ const PHONE_CODE_COOLDOWN_LIMIT = 1;
     CreateUserAction,
     UpdateUserAction,
     DeleteUserAction,
+    StartImpersonationAction,
     LoginByMailAction,
     GetCurrentUserAction,
     LogoutUserAction,

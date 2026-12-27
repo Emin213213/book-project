@@ -27,8 +27,13 @@ export const Permissions = {
     VIEW_PERMISSIONS: 'permissions.view',
     CREATE_PERMISSIONS: 'permissions.create',
     UPDATE_PERMISSIONS: "permissions.update",
-    DELETE_PERMISSIONS: "permissions.delete"
+    DELETE_PERMISSIONS: "permissions.delete",
 
+
+    /**
+     * @see PermissionGroup.IMPERSONATION
+     */
+    IMPERSONATE_USERS: 'users.impersonate',
 
 } as const;
 

@@ -13,6 +13,9 @@ export interface ISessionRepository {
   save(session: Session): Promise<Session>;
 
   findActiveByAccessTokenHash(hash: string): Promise<Session | null>;
+
+  findActiveById(sessionId: Uuid): Promise<Session | null>;
+
   findByRefreshTokenHash(hash: string): Promise<Session | undefined>;
 
   findByPreviousRefreshTokenHash(hash: string): Promise<Session | undefined>;

@@ -49,8 +49,9 @@ export class User {
         type: 'varchar',
         transformer: {
             to: (email: Email) => email.value,
-            from: (value: string | Email) =>
-                value instanceof Email ? value : new Email(value),
+            // null приходит, когда необязательная связь с User пуста (например, Session.actor)
+            from: (value: string | Email | null) =>
+                value === null || value instanceof Email ? value : new Email(value),
         },
     })
     email: Email;

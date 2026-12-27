@@ -22,7 +22,13 @@ const ACTION_LABELS = new Map<string, string>([
   [ACCESS_ACTION.DELETE, "Видалення"],
 ]);
 
-const PERMISSION_ACTIONS = Object.values(ACCESS_ACTION);
+// Только действия, которые есть у каждого модуля: impersonate относится лишь к пользователям
+const PERMISSION_ACTIONS = [
+  ACCESS_ACTION.VIEW,
+  ACCESS_ACTION.CREATE,
+  ACCESS_ACTION.UPDATE,
+  ACCESS_ACTION.DELETE,
+] as const;
 
 type PermissionCheckboxProps = {
   readonly module: string;

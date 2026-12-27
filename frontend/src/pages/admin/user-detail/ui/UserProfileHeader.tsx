@@ -4,6 +4,7 @@ import {RoleBadges} from "@/modules/manager";
 import type {AdminUser} from "@/modules/user/api/adminUserService";
 
 import {formatDate} from "./formatUserDates";
+import ImpersonateButton from "./ImpersonateButton";
 import styles from "./UserDetailPage.module.css";
 
 
@@ -49,6 +50,7 @@ export default function UserProfileHeader({user, name}: UserProfileHeaderProps):
                     <dd>{formatDate(user.createdAt)}</dd>
                 </div>
             </dl>
+            <ImpersonateButton user={user}/>
         </section>
     );
 }

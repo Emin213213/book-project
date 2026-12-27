@@ -8,15 +8,19 @@ interface UserState {
   isAuth: boolean;
   accessToken: string | undefined;
   authSessionId: string | undefined;
+  /** Сессия админа, отложенная на время имперсонации; вне её — `undefined`. */
+  adminSession: AuthSession | undefined;
   error: string | null;
   setSession: (session: AuthSession) => void;
+  /** Переключает приложение на сессию другого пользователя, сохраняя сессию админа. */
+  startImpersonation: (session: AuthSession) => void;
   login: (data: LoginData) => Promise<boolean>;
   register: (data: RegisterData) => Promise<boolean>;
   loginGoogle: (code: string) => Promise<boolean>;
-  /** Отзывает сессию на сервере и очищает локальное состояние. */
+  /** Отзывает текущую сессию на сервере и завершает её локально. */
   logout: () => Promise<void>;
-  /** Только локальная очистка: для случаев, когда сервер уже отверг сессию (401). */
-  clearSession: () => void;
+  /** Завершает сессию локально: при имперсонации возвращает админа, иначе очищает всё. */
+  endSession: () => void;
   /** Обновляет номер локально, после подтверждения на сервере. */
   setPhone: (phone: string) => void;
   /** Подтягивает профиль с сервера: локальная копия могла устареть. */
@@ -35,6 +39,7 @@ export const useUserStore = create<UserState>()(
       isAuth: false,
       accessToken: undefined,
       authSessionId: undefined,
+      adminSession: undefined,
       error: null,
 
       setSession: (session: AuthSession) =>
@@ -42,9 +47,20 @@ export const useUserStore = create<UserState>()(
           user: session.user,
           accessToken: session.accessToken,
           authSessionId: crypto.randomUUID(),
+          adminSession: undefined,
           isAuth: true,
           error: null,
         }),
+
+      startImpersonation: (session: AuthSession) => {
+        const { user, accessToken, adminSession } = get();
+        if (!user || !accessToken || adminSession) {
+          return;
+        }
+
+        get().setSession(session);
+        set({ adminSession: { user, accessToken } });
+      },
 
       login: async (data: LoginData) => {
         const session = await userService.login(data);
@@ -78,21 +94,32 @@ export const useUserStore = create<UserState>()(
       },
 
       logout: async () => {
+        const { accessToken } = get();
         try {
           await userService.logout();
         } finally {
-          get().clearSession();
+          // При 401 сессию уже завершил apiClient: повторный вызов разлогинил бы и админа.
+          if (get().accessToken === accessToken) {
+            get().endSession();
+          }
         }
       },
 
-      clearSession: () =>
+      endSession: () => {
+        const { adminSession } = get();
+        if (adminSession) {
+          get().setSession(adminSession);
+          return;
+        }
+
         set({
           user: null,
           accessToken: undefined,
           authSessionId: undefined,
           isAuth: false,
           error: null,
-        }),
+        });
+      },
 
       setPhone: (phone: string) =>
         set((state) => ({

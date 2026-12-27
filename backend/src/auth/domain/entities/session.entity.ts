@@ -1,6 +1,18 @@
 import {Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, UpdateDateColumn} from "typeorm";
 import {Uuid} from "@/common/domain/value-objects/uuid.vo";
 import {User} from "@/auth/domain/entities/user.entity";
+import {
+    ImpersonationPrivilegeEscalationException
+} from "@/auth/domain/exceptions/impersonation/impersonation-privilege-escalation.exception";
+import {
+    NestedImpersonationForbiddenException
+} from "@/auth/domain/exceptions/impersonation/nested-impersonation-forbidden.exception";
+import {
+    SelfImpersonationForbiddenException
+} from "@/auth/domain/exceptions/impersonation/self-impersonation-forbidden.exception";
+import {
+    SuperAdminImpersonationForbiddenException
+} from "@/auth/domain/exceptions/impersonation/super-admin-impersonation-forbidden.exception";
 
 @Entity({name: 'session'})
 export class Session {
@@ -35,7 +47,17 @@ export class Session {
     userId: string;
 
 
-    @Index('UQ_session_refresh_token_hash', { unique: true })
+    @ManyToOne(() => User, {
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        nullable: true
+    })
+    @JoinColumn({
+        name: 'actor_id'
+    })
+    actor: User | null
+
+    @Index('UQ_session_refresh_token_hash', {unique: true})
     @Column({
         name: 'refresh_token_hash',
         type: 'char',
@@ -85,10 +107,10 @@ export class Session {
 
 
     @Column({
-        type:'boolean',
-        name:"remember_me"
+        type: 'boolean',
+        name: "remember_me"
     })
-  private  rememberMe:boolean = false
+    private rememberMe: boolean = false
 
     @Column({
         name: 'access_token',
@@ -138,16 +160,60 @@ export class Session {
         const session = new Session()
         session.id = id
         session.user = user
+        session.actor = null
         session.accessToken = accessToken;
         session.accessTokenValidUntil = sessionValidUntil;
 
         return session
     }
 
+    public static  createImpersonation(
+        id: Uuid,
+        admin: User,
+        target: User,
+        accessToken: string,
+        sessionValidUntil: Date,
+    ):Session {
+        const session = Session.create(id, target, accessToken, sessionValidUntil);
+        session.actor = admin
+
+        return session;
+    };
 
 
     public static resolveTokenLifetime(expireAt: number) {
         return new Date(Date.now() + expireAt)
+    }
+
+    public isImpersonation(): boolean {
+        return !!this.actor;
+    }
+
+
+    public assertCanImpersonate(target: User): void {
+        if (this.isImpersonation()) {
+            throw new NestedImpersonationForbiddenException();
+        }
+
+        if (target.id === this.user.id) {
+            throw new SelfImpersonationForbiddenException();
+        }
+
+        if (target.isSuperAdmin()) {
+            throw new SuperAdminImpersonationForbiddenException();
+        }
+
+        const ownPermissions = new Set(
+            this.user.role.flatMap((role) => role.permissions.map((permission) => permission.getSlug())),
+        );
+
+        const hasExtraPermission = target.role
+            .flatMap((role) => role.permissions)
+            .some((permission) => !ownPermissions.has(permission.getSlug()));
+
+        if (hasExtraPermission) {
+            throw new ImpersonationPrivilegeEscalationException();
+        }
     }
 
 
@@ -164,7 +230,8 @@ export class Session {
         this.ip = ip;
         this.userAgent = userAgent;
     }
-    // =
+
+
     public rotateRefreshToken(newRefreshTokenHash: string): void {
         this.previousRefreshTokenHash = this.refreshTokenHash;
         this.refreshTokenHash = newRefreshTokenHash;

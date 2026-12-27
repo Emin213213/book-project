@@ -12,7 +12,9 @@ import type { AuthUser } from "@/common/application/auth/auth-user";
 import { AccessDeniedException } from "@/common/domain/exceptions/access-denied.exception";
 import type { Uuid } from "@/common/domain/value-objects/uuid.vo";
 
-/** Назначает пользователю системную роль Manager или Moderator. */
+const ADMIN_SLUG = "admin";
+
+/** Назначает пользователю роль Manager или Moderator вместо текущей. */
 @Injectable()
 export class AssignUserRoleAction {
   constructor(
@@ -34,6 +36,11 @@ export class AssignUserRoleAction {
       throw new SuperAdminUpdateForbiddenException();
     }
 
+    // Назначение заменяет текущую роль, поэтому без проверки админ молча потерял бы доступ
+    if (user.role.some((currentRole) => currentRole.slug === ADMIN_SLUG)) {
+      throw new AccessDeniedException("Admin role cannot be replaced");
+    }
+
     const role = await this.roleRepository.findById(roleId);
     if (!role) {
       throw new RoleNotFoundException(roleId.toString());
@@ -43,6 +50,6 @@ export class AssignUserRoleAction {
       throw new AccessDeniedException("Only Manager and Moderator roles can be assigned");
     }
 
-    await this.userRepository.addRole(userId, roleId);
+    await this.userRepository.replaceRole(userId, roleId);
   }
 }

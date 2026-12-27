@@ -44,7 +44,7 @@ export default function UserDetailPage(): ReactElement {
   const withToggledRole = (current: AdminUser, { role, checked }: ToggleUserRoleInput): AdminUser => {
     const otherRoles = current.roles.filter((existing) => existing.id !== role.id);
 
-    return { ...current, roles: checked ? [...otherRoles, role] : otherRoles };
+    return { ...current, roles: checked ? [role] : otherRoles };
   };
 
   const applyChanges = (changes: UpdateAdminUser): void => {
@@ -94,7 +94,7 @@ export default function UserDetailPage(): ReactElement {
 
             <UserSection
               title="Роль і доступ"
-              description="Ролі визначають, що користувач бачить в адмінці. Можна обрати кілька."
+              description="Роль визначає, що користувач бачить в адмінці. Можна обрати лише одну."
             >
               <UserRolePicker user={user} readOnly={readOnly} onRoleToggled={applyRoleToggle} />
             </UserSection>

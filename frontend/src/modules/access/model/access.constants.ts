@@ -3,6 +3,7 @@ export const ACCESS_ACTION = {
   CREATE: "create",
   UPDATE: "update",
   DELETE: "delete",
+  IMPERSONATE: "impersonate",
 } as const;
 
 export const ACCESS_SUBJECT = {
@@ -35,6 +36,7 @@ export const ACCESS_PERMISSION = {
   CREATE_USERS: { action: ACCESS_ACTION.CREATE, subject: ACCESS_SUBJECT.USERS },
   UPDATE_USERS: { action: ACCESS_ACTION.UPDATE, subject: ACCESS_SUBJECT.USERS },
   DELETE_USERS: { action: ACCESS_ACTION.DELETE, subject: ACCESS_SUBJECT.USERS },
+  IMPERSONATE_USERS: { action: ACCESS_ACTION.IMPERSONATE, subject: ACCESS_SUBJECT.USERS },
 
   VIEW_ROLES: { action: ACCESS_ACTION.VIEW, subject: ACCESS_SUBJECT.ROLES },
   CREATE_ROLES: { action: ACCESS_ACTION.CREATE, subject: ACCESS_SUBJECT.ROLES },

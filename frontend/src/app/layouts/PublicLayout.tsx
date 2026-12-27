@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useFavoritesStore } from '@/modules/favorite';
 import { useCartStore } from '@/modules/cart';
 import { useUserStore } from '@/modules/user';
+import { USERS_LIST_PATH } from '../config/adminNavigation';
+import ImpersonationBanner from './ImpersonationBanner';
 import styles from './PublicLayout.module.css';
 import  {Toaster} from "react-hot-toast";
 
@@ -11,7 +13,7 @@ export default function PublicLayout() {
   const navigate = useNavigate();
   const favCount = useFavoritesStore((s) => s.ids.length);
   const cartCount = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
-  const { user, isAuth, logout } = useUserStore();
+  const { user, isAuth, logout, adminSession } = useUserStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const queryClient = useQueryClient();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -31,6 +33,10 @@ export default function PublicLayout() {
       await logout();
     } finally {
       queryClient.clear();
+      // После имперсонации logout возвращает админа, а страница ещё хранит данные пользователя
+      if (adminSession) {
+        navigate(USERS_LIST_PATH);
+      }
     }
   };
 
@@ -129,6 +135,7 @@ export default function PublicLayout() {
       <main className={styles.container}>
         <Outlet />
       </main>
+      <ImpersonationBanner />
     </>
   );
 }

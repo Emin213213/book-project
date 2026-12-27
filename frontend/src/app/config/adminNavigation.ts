@@ -7,6 +7,9 @@ type AdminNavigationItem = AdminSidebarItem & {
   readonly permission?: AccessPermission;
 };
 
+/** Список пользователей: сюда админ возвращается после имперсонации. */
+export const USERS_LIST_PATH = "/admin/managers";
+
 /** Сопоставляет пункты административной навигации с требуемыми разрешениями. */
 export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   { to: "/admin", icon: "dashboard", label: "Панель управления", end: true },
@@ -44,7 +47,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   },
   { to: "/admin/fulfillment", icon: "local_shipping", label: "Відправки" },
   {
-    to: "/admin/managers",
+    to: USERS_LIST_PATH,
     icon: "groups",
     label: "Користувачі",
     permission: ACCESS_PERMISSION.VIEW_USERS,

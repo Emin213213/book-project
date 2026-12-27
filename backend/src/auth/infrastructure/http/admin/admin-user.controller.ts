@@ -38,7 +38,6 @@ type AdminUser = {
   readonly lastName: string | null;
   readonly email: string;
   readonly roles: readonly { readonly id: string; readonly name: string; readonly slug: string }[];
-  /** ISO-дата регистрации. */
   readonly createdAt: string;
 };
 

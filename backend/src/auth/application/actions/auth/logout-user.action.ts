@@ -4,7 +4,6 @@ import {SessionRevokedReason} from "@/auth/domain/enum/session-revoked-reason.en
 import {ISessionRepository, SESSION_REPOSITORY} from "@/auth/domain/repositories/session.repository.interface";
 import {AuthContext} from "@/common/application/auth/auth-context";
 
-/** Отзывает сессию, с которой пришёл запрос: остальные устройства пользователя остаются в системе. */
 @Injectable()
 export class LogoutUserAction {
     constructor(

@@ -11,9 +11,11 @@ export interface  IUserRepository {
 
     findById(userId: Uuid): Promise<User | null>;
 
+    findByIdWithPermissions(userId: Uuid): Promise<User | null>;
+
     deleteById(userId: Uuid): Promise<boolean>;
 
-    addRole(userId: Uuid, roleId: Uuid): Promise<void>;
+    replaceRole(userId: Uuid, roleId: Uuid): Promise<void>;
 
     removeRole(userId: Uuid, roleId: Uuid): Promise<void>;
 

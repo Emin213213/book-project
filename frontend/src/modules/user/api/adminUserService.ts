@@ -115,6 +115,14 @@ export async function removeAdminUserRole(userId: string, roleId: string): Promi
   await API_CLIENT.delete(`/admin/users/${userId}/roles/${roleId}`);
 }
 
+export async function startImpersonation(userId: string): Promise<string> {
+  const response = await API_CLIENT.post<{ readonly accessToken: string }>(
+    `/admin/users/${userId}/impersonation`,
+  );
+
+  return response.data.accessToken;
+}
+
 export async function deleteAdminUser(userId: string): Promise<void> {
   await API_CLIENT.delete(`/admin/users/${userId}`);
 }

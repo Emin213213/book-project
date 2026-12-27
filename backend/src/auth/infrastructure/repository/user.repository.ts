@@ -1,6 +1,6 @@
 import {Injectable} from '@nestjs/common';
 import {InjectRepository} from '@nestjs/typeorm';
-import {QueryFailedError, Repository, SelectQueryBuilder} from 'typeorm';
+import {Repository, SelectQueryBuilder} from 'typeorm';
 import {User} from '../../domain/entities/user.entity';
 import type {IUserRepository} from '../../domain/repositories/user.repository.interface';
 import {Email} from "@/auth/domain/value-objects/email.vo";
@@ -22,6 +22,13 @@ export class UserRepository implements IUserRepository {
         });
     }
 
+    public findByIdWithPermissions(userId: Uuid): Promise<User | null> {
+        return this.repository.findOne({
+            where: {id: userId.toString()},
+            relations: {role: {permissions: true}},
+        });
+    }
+
     public findByPhone(phone: string): Promise<User | null> {
         return this.repository.findOne({
             where: {phone},
@@ -35,24 +42,22 @@ export class UserRepository implements IUserRepository {
         return (result.affected ?? 0) > 0;
     }
 
-    public async addRole(userId: Uuid, roleId: Uuid): Promise<void> {
-        try {
-            await this.repository
+    public async replaceRole(userId: Uuid, roleId: Uuid): Promise<void> {
+        await this.repository.manager.transaction(async (entityManager): Promise<void> => {
+            await entityManager
                 .createQueryBuilder()
-                .relation(User, 'role')
-                .of(userId.toString())
-                .add(roleId.toString());
-        } catch (error: unknown) {
-            if (
-                error instanceof QueryFailedError &&
-                'code' in error.driverError &&
-                error.driverError.code === 'ER_DUP_ENTRY'
-            ) {
-                return;
-            }
+                .delete()
+                .from('user_roles')
+                .where('user_id = :userId', {userId: userId.toString()})
+                .execute();
 
-            throw error;
-        }
+            await entityManager
+                .createQueryBuilder()
+                .insert()
+                .into('user_roles')
+                .values({user_id: userId.toString(), role_id: roleId.toString()})
+                .execute();
+        });
     }
 
     public async removeRole(userId: Uuid, roleId: Uuid): Promise<void> {

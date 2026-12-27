@@ -6,6 +6,7 @@ import { useAccess } from "@/modules/access";
 import { ADMIN_NAVIGATION } from "../config/adminNavigation";
 import AdminSidebar from "./AdminSidebar";
 import styles from "./AdminLayout.module.css";
+import ImpersonationBanner from "./ImpersonationBanner";
 
 /** Проверяет доступ к пунктам меню и собирает административную часть приложения. */
 export default function AdminLayout(): ReactElement {
@@ -21,6 +22,7 @@ export default function AdminLayout(): ReactElement {
       <main className={styles.adminMain}>
         <Outlet />
       </main>
+      <ImpersonationBanner />
     </div>
   );
 }

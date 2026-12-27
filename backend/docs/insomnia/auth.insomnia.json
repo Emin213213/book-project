@@ -1,0 +1,733 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "book-project.generator",
+  "resources": [
+    {
+      "_id": "wrk_320830c129a94d4699669011",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Book Shop · Auth",
+      "description": "Authentication, the current user and the admin side of users, roles, permissions and impersonation (backend `src/auth`).\n\nRun **Login**, copy `accessToken` from the response and paste it into `token` in the Base Environment.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_318b4660ac3744ccba84dc53",
+      "_type": "environment",
+      "parentId": "wrk_320830c129a94d4699669011",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8000/api/v1",
+        "token": "",
+        "impersonation_token": "",
+        "target_user_id": "aa592ebf-c8a3-4bd6-ac8f-7b20ee737017"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "token",
+          "impersonation_token",
+          "target_user_id"
+        ]
+      },
+      "isPrivate": false,
+      "metaSortKey": 0
+    },
+    {
+      "_id": "env_2ad7c0e38e5241f7a4fa58dc",
+      "_type": "environment",
+      "parentId": "env_318b4660ac3744ccba84dc53",
+      "name": "Local",
+      "data": {
+        "base_url": "http://localhost:8000/api/v1"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url"
+        ]
+      },
+      "color": "#7d69cb",
+      "isPrivate": false,
+      "metaSortKey": 1
+    },
+    {
+      "_id": "fld_bb354ef346124968ad80ec7c",
+      "_type": "request_group",
+      "parentId": "wrk_320830c129a94d4699669011",
+      "name": "Authentication",
+      "description": "Public sign-in flows. Send `token` only where the request says so.",
+      "environment": {},
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_329276f2d77b44248e4e28ff",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "Register",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "metaSortKey": 0,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"admin@example.com\",\n  \"password\": \"secret123\"\n}"
+      },
+      "authentication": {}
+    },
+    {
+      "_id": "req_d07252eba9aa45469f931c94",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "Login",
+      "description": "Copy `accessToken` from the response into `token` in the Base Environment.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "metaSortKey": 1,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"secret123\",\n  \"rememberMe\": false\n}"
+      },
+      "authentication": {}
+    },
+    {
+      "_id": "req_9cb8f84fa7e84b62b23230c6",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "Send phone code",
+      "description": "Rate limited.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/send-phone-code",
+      "metaSortKey": 2,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"phone\": \"+380501234567\"\n}"
+      },
+      "authentication": {}
+    },
+    {
+      "_id": "req_4340f54b4b794eee9dbfb84b",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "Verify phone code",
+      "description": "Rate limited. Copy `accessToken` from the response into `token` in the Base Environment.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/verify-phone-code",
+      "metaSortKey": 3,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"phone\": \"+380501234567\",\n  \"code\": \"123456\",\n  \"rememberMe\": false\n}"
+      },
+      "authentication": {}
+    },
+    {
+      "_id": "req_93f496f163b6431590401eeb",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "Verify email",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/verification-email-token",
+      "metaSortKey": 4,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"token\": \"token-from-email\"\n}"
+      },
+      "authentication": {}
+    },
+    {
+      "_id": "req_d3d555641f1d4123be0a9c9c",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "Forgot password",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/forgot-password",
+      "metaSortKey": 5,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@example.com\"\n}"
+      },
+      "authentication": {}
+    },
+    {
+      "_id": "req_538236e0b01b45ef84ecaa93",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "Check password reset token",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/unnathorized-password",
+      "metaSortKey": 6,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"token\": \"token-from-email\"\n}"
+      },
+      "authentication": {}
+    },
+    {
+      "_id": "req_5b2726a338e947a1b8ce2f43",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "Reset password",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/reset-password",
+      "metaSortKey": 7,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"token\": \"token-from-email\",\n  \"password\": \"secret123\",\n  \"password_confirmation\": \"secret123\"\n}"
+      },
+      "authentication": {}
+    },
+    {
+      "_id": "req_d35b1267d8e8490ca878edf1",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "OAuth · Get sign-in URL",
+      "description": "Replace `google` in the URL with github or linkedin if needed.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/oauth/google/uri",
+      "metaSortKey": 8,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {}
+    },
+    {
+      "_id": "req_24efde7b05d545028a2c1d6e",
+      "_type": "request",
+      "parentId": "fld_bb354ef346124968ad80ec7c",
+      "name": "OAuth · Confirm",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/oauth/google/confirm",
+      "metaSortKey": 9,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"code\": \"code-from-provider-redirect\"\n}"
+      },
+      "authentication": {}
+    },
+    {
+      "_id": "fld_ba5bc4c9a6ea4dbcbbb806de",
+      "_type": "request_group",
+      "parentId": "wrk_320830c129a94d4699669011",
+      "name": "Current user",
+      "description": "Requires `token`.",
+      "environment": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_ef77d39a4f8f4c8680352f60",
+      "_type": "request",
+      "parentId": "fld_ba5bc4c9a6ea4dbcbbb806de",
+      "name": "Get current user",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/current-user",
+      "metaSortKey": 0,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_c6003767481344d484c96312",
+      "_type": "request",
+      "parentId": "fld_ba5bc4c9a6ea4dbcbbb806de",
+      "name": "Get current permissions",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/permissions",
+      "metaSortKey": 1,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_0ae0f8a7ca524e8f93731a5a",
+      "_type": "request",
+      "parentId": "fld_ba5bc4c9a6ea4dbcbbb806de",
+      "name": "Request phone change",
+      "description": "Rate limited.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/request-phone-change",
+      "metaSortKey": 2,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"phone\": \"+380501234567\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_5fd48c2da4d9444dbb84ff0a",
+      "_type": "request",
+      "parentId": "fld_ba5bc4c9a6ea4dbcbbb806de",
+      "name": "Confirm phone change",
+      "description": "Rate limited.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/confirm-phone-change",
+      "metaSortKey": 3,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"phone\": \"+380501234567\",\n  \"code\": \"123456\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_e7805589cc654570bb17eddc",
+      "_type": "request",
+      "parentId": "fld_ba5bc4c9a6ea4dbcbbb806de",
+      "name": "Logout",
+      "description": "Revokes the session of `token`. Log in again to get a new one.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/logout",
+      "metaSortKey": 4,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "fld_8ac3ab451a274021a7835d26",
+      "_type": "request_group",
+      "parentId": "wrk_320830c129a94d4699669011",
+      "name": "Admin · Users",
+      "description": "Requires `token` with the matching permission.",
+      "environment": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_12aec7bb4f4446e49964523c",
+      "_type": "request",
+      "parentId": "fld_8ac3ab451a274021a7835d26",
+      "name": "List users",
+      "description": "Enable the filters you need.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/users",
+      "metaSortKey": 0,
+      "parameters": [
+        {
+          "name": "page",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "per_page",
+          "value": "15",
+          "disabled": false
+        },
+        {
+          "name": "emailSearch",
+          "value": "example",
+          "disabled": true
+        },
+        {
+          "name": "roleSlugs",
+          "value": "manager",
+          "disabled": true
+        },
+        {
+          "name": "withRole",
+          "value": "true",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_c8aea0d655264e6eb9f05da1",
+      "_type": "request",
+      "parentId": "fld_8ac3ab451a274021a7835d26",
+      "name": "Create user",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/users",
+      "metaSortKey": 1,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"secret123\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_519dda741c1a4b70827eb53c",
+      "_type": "request",
+      "parentId": "fld_8ac3ab451a274021a7835d26",
+      "name": "Update user",
+      "description": "",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/admin/users/00000000-0000-0000-0000-000000000000",
+      "metaSortKey": 2,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Smith\",\n  \"email\": \"jane@example.com\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_2b40735a6e91464faa1011e6",
+      "_type": "request",
+      "parentId": "fld_8ac3ab451a274021a7835d26",
+      "name": "Delete user",
+      "description": "",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/admin/users/00000000-0000-0000-0000-000000000000",
+      "metaSortKey": 3,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_b06c07acdc2c4d93af617e46",
+      "_type": "request",
+      "parentId": "fld_8ac3ab451a274021a7835d26",
+      "name": "Assign role",
+      "description": "",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/admin/users/00000000-0000-0000-0000-000000000000/roles/00000000-0000-0000-0000-000000000000",
+      "metaSortKey": 4,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_f56ef071ac4b46b48d9e01d6",
+      "_type": "request",
+      "parentId": "fld_8ac3ab451a274021a7835d26",
+      "name": "Remove role",
+      "description": "",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/admin/users/00000000-0000-0000-0000-000000000000/roles/00000000-0000-0000-0000-000000000000",
+      "metaSortKey": 5,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "fld_5e95b54f36c244e5975bb468",
+      "_type": "request_group",
+      "parentId": "wrk_320830c129a94d4699669011",
+      "name": "Admin · Roles & permissions",
+      "description": "Requires `token` with the matching permission.",
+      "environment": {},
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_1f2ee4c73c0a44fcb0a5fa76",
+      "_type": "request",
+      "parentId": "fld_5e95b54f36c244e5975bb468",
+      "name": "List roles",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/roles",
+      "metaSortKey": 0,
+      "parameters": [
+        {
+          "name": "role",
+          "value": "manager",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_8a8e465590bc4e198433e059",
+      "_type": "request",
+      "parentId": "fld_5e95b54f36c244e5975bb468",
+      "name": "Get role",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/roles/00000000-0000-0000-0000-000000000000",
+      "metaSortKey": 1,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_f5ece64b27f44c80bd92298a",
+      "_type": "request",
+      "parentId": "fld_5e95b54f36c244e5975bb468",
+      "name": "Create role",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/roles",
+      "metaSortKey": 2,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Editor\",\n  \"slug\": \"editor\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_3d770e0412b5430ca5ad15f4",
+      "_type": "request",
+      "parentId": "fld_5e95b54f36c244e5975bb468",
+      "name": "Update role",
+      "description": "`permissions` replaces the whole set; omit it to keep the current one.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/admin/roles/00000000-0000-0000-0000-000000000000",
+      "metaSortKey": 3,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Editor\",\n  \"permissions\": [\n    \"books.view\",\n    \"books.update\"\n  ]\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_2e7919d3b9c4415fbe1fe2bf",
+      "_type": "request",
+      "parentId": "fld_5e95b54f36c244e5975bb468",
+      "name": "Delete role",
+      "description": "",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/admin/roles/00000000-0000-0000-0000-000000000000",
+      "metaSortKey": 4,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_d9a3af9be68742169d41fcd7",
+      "_type": "request",
+      "parentId": "fld_5e95b54f36c244e5975bb468",
+      "name": "List permissions",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/permissions",
+      "metaSortKey": 5,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "fld_9c7a79849a914f8fa61ca5b8",
+      "_type": "request_group",
+      "parentId": "wrk_320830c129a94d4699669011",
+      "name": "Admin · Impersonation",
+      "description": "Requires `token` of a user with the `users.impersonate` permission.",
+      "environment": {},
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_1ad09c73681f45c5b21d8e8c",
+      "_type": "request",
+      "parentId": "fld_9c7a79849a914f8fa61ca5b8",
+      "name": "Start impersonation",
+      "description": "Impersonates `target_user_id`. Copy `accessToken` from the response into `impersonation_token` in the Base Environment.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/users/{{ _.target_user_id }}/impersonation",
+      "metaSortKey": 0,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      }
+    },
+    {
+      "_id": "req_3f071cfd214a41eabe40a9e3",
+      "_type": "request",
+      "parentId": "fld_9c7a79849a914f8fa61ca5b8",
+      "name": "Get impersonated user",
+      "description": "Must return the target user, not the admin.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/current-user",
+      "metaSortKey": 1,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.impersonation_token }}",
+        "prefix": "Bearer"
+      }
+    }
+  ]
+}
